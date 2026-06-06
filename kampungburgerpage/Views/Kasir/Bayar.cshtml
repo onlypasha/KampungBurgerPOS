@@ -1,0 +1,262 @@
+@model kampungburgerpage.Controllers.BayarViewModel
+
+@{
+    ViewData["Title"] = "Proses Pembayaran";
+    Layout = "~/Views/Shared/_LayoutKasir.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <!-- Order Details -->
+        <div class="col-lg-7 mb-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-bag-check me-2"></i>Detail Pesanan</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">Menu</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-end">Harga</th>
+                                    <th class="text-end pe-4">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    var isMemberPrice = Model.IsMember && item.Produk != null && item.Produk.DiskonMember > 0;
+                                    var displayPrice = isMemberPrice ? item.Produk!.HargaMember : (item.Produk?.HargaSetelahDiskon ?? 0);
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="d-flex align-items-center">
+                                                @if (!string.IsNullOrEmpty(item.Produk?.GambarUrl))
+                                                {
+                                                    <img src="@item.Produk.GambarUrl" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                                }
+                                                <div>
+                                                    <h6 class="mb-0 fw-bold">@item.Produk?.NamaProduk</h6>
+                                                    @if (isMemberPrice)
+                                                    {
+                                                        <span class="badge bg-success rounded-pill" style="font-size: 0.7em;">Member Price</span>
+                                                    }
+                                                    else if (item.Produk?.Diskon > 0)
+                                                    {
+                                                        <small class="text-danger">Disc @item.Produk.Diskon%</small>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center fw-bold">@item.Quantity</td>
+                                        <td class="text-end">@(displayPrice.ToString("N0"))</td>
+                                        <td class="text-end pe-4 fw-bold">@((displayPrice * item.Quantity).ToString("N0"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Form -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-cash me-2"></i>Pembayaran</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Bayar" method="post">
+                        <input type="hidden" name="SessionId" value="@Model.SessionId" />
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Subtotal</span>
+                                <span class="fw-bold">Rp @Model.Subtotal.ToString("N0")</span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Pajak (10%)</span>
+                                <span class="fw-bold">Rp @Model.TaxAmount.ToString("N0")</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between">
+                                <span class="fs-5 fw-bold">TOTAL</span>
+                                <span class="fs-4 fw-bold text-success">Rp @Model.TotalBayar.ToString("N0")</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Metode Pembayaran</label>
+                            <select name="MetodePembayaran" class="form-select form-select-lg" id="metodePembayaran" onchange="toggleMetodePembayaran()">
+                                <option value="Tunai">Tunai</option>
+                                <option value="QRIS">QRIS (Midtrans)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3" id="sectionUangDiterima">
+                            <label class="form-label fw-bold">Uang Diterima</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text">Rp</span>
+                                <input type="number" name="UangDiterima" class="form-control" 
+                                       placeholder="Masukkan nominal uang..."
+                                       min="0" step="1000" required 
+                                       id="uangDiterima" oninput="hitungKembalian()">
+                            </div>
+                            <small id="uangKurangWarning" class="text-danger fw-bold d-none">
+                                <i class="bi bi-exclamation-circle me-1"></i>Uang yang diterima kurang dari total bayar!
+                            </small>
+                        </div>
+
+                        <!-- Tombol cepat nominal (hanya untuk Tunai) -->
+                        <div class="mb-3" id="sectionNominalCepat">
+                            <label class="form-label fw-bold small text-muted">Nominal Cepat</label>
+                            <div class="d-flex flex-wrap gap-2" id="nominalButtons">
+                                <!-- Diisi oleh JavaScript berdasarkan total -->
+                            </div>
+                            <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="isiPas()">
+                                <i class="bi bi-bullseye me-1"></i>Uang Pas
+                            </button>
+                        </div>
+
+                        <div class="alert alert-light border rounded-3 mb-3" id="kembalianInfo">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold">Kembalian:</span>
+                                <span class="fs-4 fw-bold" id="kembalianValue">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btnProses" class="btn btn-success btn-lg w-100 rounded-3 fw-bold" disabled>
+                            <i class="bi bi-check-circle me-2"></i>Proses Pembayaran
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Gunakan format invariant agar tidak terpengaruh locale (titik sebagai pemisah desimal)
+    var totalBayar = @(Model.TotalBayar.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    
+    // Generate tombol nominal cepat
+    function generateNominalButtons() {
+        var container = document.getElementById('nominalButtons');
+        container.innerHTML = '';
+        
+        // Hitung nominal pembulatan ke atas
+        var nominals = [];
+        var base = Math.ceil(totalBayar / 1000) * 1000; // Pembulatan ke ribuan terdekat ke atas
+        nominals.push(base);
+        
+        // Tambahkan nominal yang lebih besar
+        var increments = [5000, 10000, 20000, 50000];
+        increments.forEach(function(inc) {
+            var nominal = Math.ceil(totalBayar / inc) * inc;
+            if (nominal > totalBayar && nominals.indexOf(nominal) === -1) {
+                nominals.push(nominal);
+            }
+        });
+        
+        // Tambahkan pecahan umum jika relevan
+        var commonDenoms = [10000, 20000, 50000, 100000, 150000, 200000];
+        commonDenoms.forEach(function(d) {
+            if (d >= totalBayar && nominals.indexOf(d) === -1 && nominals.length < 6) {
+                nominals.push(d);
+            }
+        });
+        
+        // Urutkan dan batasi
+        nominals.sort(function(a, b) { return a - b; });
+        nominals = nominals.slice(0, 5);
+        
+        nominals.forEach(function(nominal) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-outline-secondary btn-sm';
+            btn.textContent = 'Rp ' + nominal.toLocaleString('id-ID');
+            btn.onclick = function() {
+                document.getElementById('uangDiterima').value = nominal;
+                hitungKembalian();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function isiPas() {
+        document.getElementById('uangDiterima').value = totalBayar;
+        hitungKembalian();
+    }
+    
+    function hitungKembalian() {
+        var input = document.getElementById('uangDiterima');
+        var uangDiterima = parseFloat(input.value) || 0;
+        var kembalian = uangDiterima - totalBayar;
+        
+        var kembalianValue = document.getElementById('kembalianValue');
+        var warning = document.getElementById('uangKurangWarning');
+        var btn = document.getElementById('btnProses');
+
+        if (input.value === '' || uangDiterima <= 0) {
+            // Input kosong
+            kembalianValue.textContent = 'Rp 0';
+            kembalianValue.className = 'fs-4 fw-bold text-muted';
+            warning.classList.add('d-none');
+            btn.disabled = true;
+        } else if (kembalian < 0) {
+            // Uang kurang
+            kembalianValue.textContent = '-Rp ' + Math.abs(kembalian).toLocaleString('id-ID');
+            kembalianValue.className = 'fs-4 fw-bold text-danger';
+            warning.classList.remove('d-none');
+            btn.disabled = true;
+        } else {
+            // Uang cukup atau lebih
+            kembalianValue.textContent = 'Rp ' + kembalian.toLocaleString('id-ID');
+            kembalianValue.className = 'fs-4 fw-bold text-success';
+            warning.classList.add('d-none');
+            btn.disabled = false;
+        }
+    }
+
+    function toggleMetodePembayaran() {
+        var metode = document.getElementById('metodePembayaran').value;
+        var kembalianInfo = document.getElementById('kembalianInfo');
+        var nominalCepat = document.getElementById('sectionNominalCepat');
+        var input = document.getElementById('uangDiterima');
+        var warning = document.getElementById('uangKurangWarning');
+        var btn = document.getElementById('btnProses');
+
+        if (metode === 'QRIS') {
+            // QRIS: input nominal readonly, otomatis diisi total, kembalian & nominal cepat disembunyikan
+            input.value = totalBayar;
+            input.readOnly = true;
+            input.classList.add('bg-light', 'text-muted');
+            input.placeholder = '';
+            kembalianInfo.classList.add('d-none');
+            nominalCepat.classList.add('d-none');
+            warning.classList.add('d-none');
+            btn.disabled = false;
+        } else {
+            // Tunai: input nominal aktif, kosongkan agar kasir input manual
+            input.value = '';
+            input.readOnly = false;
+            input.classList.remove('bg-light', 'text-muted');
+            input.placeholder = 'Masukkan nominal uang...';
+            kembalianInfo.classList.remove('d-none');
+            nominalCepat.classList.remove('d-none');
+            btn.disabled = true;
+            input.focus();
+            hitungKembalian();
+        }
+    }
+    
+    // Initial setup saat halaman dimuat
+    generateNominalButtons();
+    toggleMetodePembayaran();
+</script>

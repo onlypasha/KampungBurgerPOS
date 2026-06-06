@@ -1,0 +1,102 @@
+@model List<kampungburgerpage.Models.RestokLog>
+@{
+    ViewData["Title"] = "Riwayat Restock (Read-Only)";
+    Layout = "~/Views/Shared/_LayoutOwner.cshtml";
+}
+
+<style>
+    .readonly-banner { background:linear-gradient(135deg,#fdf6ef,#fde8c8); border:1px solid #f0c78a; border-radius:12px; padding:0.75rem 1.25rem; font-size:0.85rem; color:#7d5a1e; margin-bottom:1rem; }
+    .filter-card { background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,0.06); padding:1.25rem; margin-bottom:1rem; }
+    .table-card { background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow:hidden; }
+    .table thead th { background:#fdf6ef; color:#6b5740; font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; border-bottom:2px solid #f0e8df; padding:0.85rem 1rem; }
+    .table tbody td { padding:0.8rem 1rem; vertical-align:middle; border-bottom:1px solid #f8f2ec; }
+    .table tbody tr:last-child td { border-bottom:none; }
+    .table tbody tr:hover { background:#fffbf7; }
+    .jumlah-badge { background:#fff3cd; color:#856404; border-radius:6px; padding:3px 10px; font-size:0.85rem; font-weight:600; }
+</style>
+
+<div class="readonly-banner d-flex align-items-center gap-2">
+    <i class="bi bi-eye fs-5"></i>
+    <span><strong>Mode Lihat.</strong> Riwayat restock yang dilakukan oleh Supervisor.</span>
+</div>
+
+<!-- Filter -->
+<div class="filter-card">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-sm-4">
+            <label class="form-label fw-semibold" style="font-size:0.85rem;">Dari Tanggal</label>
+            <input type="date" name="dari" value="@ViewBag.Dari" class="form-control rounded-3" />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label fw-semibold" style="font-size:0.85rem;">Sampai Tanggal</label>
+            <input type="date" name="sampai" value="@ViewBag.Sampai" class="form-control rounded-3" />
+        </div>
+        <div class="col-sm-4">
+            <button type="submit" class="btn btn-warning rounded-3 px-4 w-100">
+                <i class="bi bi-funnel me-1"></i> Filter
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="text-muted" style="font-size:0.9rem;">Menampilkan <strong>@Model.Count</strong> log restock</span>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportRiwayatRestok" asp-route-dari="@ViewBag.Dari" asp-route-sampai="@ViewBag.Sampai" class="btn btn-sm btn-success rounded-pill" style="font-size:0.8rem;">
+            <i class="bi bi-file-earmark-excel me-1"></i>Ekspor Excel
+        </a>
+        @if (ViewBag.Dari != null || ViewBag.Sampai != null)
+        {
+            <a asp-action="LihatRiwayatRestok" class="btn btn-sm btn-outline-secondary rounded-pill" style="font-size:0.8rem;">
+                <i class="bi bi-x-circle me-1"></i>Reset Filter
+            </a>
+        }
+    </div>
+</div>
+
+<div class="table-card">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-clock-history fs-1 text-muted"></i>
+            <p class="text-muted mt-2 mb-0">Belum ada riwayat restock.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Tanggal & Waktu</th>
+                    <th>Nama Bahan</th>
+                    <th>Kategori</th>
+                    <th class="text-center">Jumlah Ditambah</th>
+                    <th>Catatan</th>
+                    <th>Dilakukan Oleh</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model)
+                {
+                    <tr>
+                        <td>
+                            <div style="font-size:0.88rem;font-weight:500;">@log.TanggalRestok.ToString("dd MMM yyyy")</div>
+                            <div style="font-size:0.78rem;color:#888;">@log.TanggalRestok.ToString("HH:mm")</div>
+                        </td>
+                        <td><strong>@(log.BahanBaku?.NamaBahan ?? "-")</strong></td>
+                        <td><span class="text-muted" style="font-size:0.85rem;">@(log.BahanBaku?.Kategori ?? "-")</span></td>
+                        <td class="text-center">
+                            <span class="jumlah-badge">+@log.JumlahTambah @(log.BahanBaku?.Satuan ?? "")</span>
+                        </td>
+                        <td>
+                            <span style="font-size:0.85rem;color:#555;">
+                                @(string.IsNullOrEmpty(log.CatatanOwner) ? "-" : log.CatatanOwner)
+                            </span>
+                        </td>
+                        <td><span style="font-size:0.85rem;">@(log.User?.Username ?? "Supervisor")</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

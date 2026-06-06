@@ -1,0 +1,316 @@
+@model IEnumerable<kampungburgerpage.Models.Produk>
+
+@{
+    ViewData["Title"] = "Kelola Menu";
+    var bahanBakuList = ViewBag.BahanBakuList as List<kampungburgerpage.Models.BahanBaku> ?? new List<kampungburgerpage.Models.BahanBaku>();
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Daftar Menu</h4>
+        <p class="text-muted small">Klik kartu untuk melihat detail atau mengedit.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card h-100 add-card rounded-4" data-bs-toggle="modal" data-bs-target="#modalTambahProduk" style="cursor: pointer; border: 2px dashed #dee2e6; min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all 0.3s;">
+            <i class="bi bi-plus-lg text-secondary fs-1 mb-2"></i>
+            <h6 class="fw-bold text-secondary">Tambah Menu</h6>
+        </div>
+    </div>
+
+    @foreach (var item in Model)
+    {
+        <div class="col-6 col-md-4 col-lg-3">
+            <a asp-action="EditProduk" asp-route-id="@item.Id" class="card h-100 product-card rounded-4 shadow-sm h-100 text-decoration-none">
+
+                <div class="position-relative">
+                    @if (!string.IsNullOrEmpty(item.GambarUrl))
+                    {
+                        <img src="@item.GambarUrl" class="card-img-top object-fit-cover rounded-top-4" alt="@item.NamaProduk" style="height: 180px;">
+                    }
+                    else
+                    {
+                        <div class="bg-light d-flex align-items-center justify-content-center text-muted rounded-top-4" style="height: 180px;">
+                            <i class="bi bi-image fs-1"></i>
+                        </div>
+                    }
+                    <span class="position-absolute top-0 end-0 badge bg-warning text-dark m-2 shadow-sm">
+                        @item.Kategori?.NamaKategori
+                    </span>
+                    @if (item.DiskonMember > 0)
+                    {
+                        <span class="position-absolute top-0 start-0 badge bg-success m-2 shadow-sm">
+                            <i class="bi bi-star-fill me-1"></i>Member -@item.DiskonMember.ToString("0")%
+                        </span>
+                    }
+                </div>
+
+                <div class="card-body">
+                    <h6 class="card-title fw-bold text-dark text-truncate">@item.NamaProduk</h6>
+                    @if (item.ResepBahanBakus != null && item.ResepBahanBakus.Any())
+                    {
+                        <div class="mb-2">
+                            @foreach (var resep in item.ResepBahanBakus)
+                            {
+                                <span class="badge bg-light text-dark border me-1 mb-1" style="font-size: 0.7rem;">
+                                    @resep.BahanBaku?.NamaBahan (@resep.JumlahDigunakan @resep.BahanBaku?.Satuan)
+                                </span>
+                            }
+                        </div>
+                    }
+                    <div class="d-flex justify-content-between align-items-center mt-auto">
+                        @if (item.Diskon > 0)
+                        {
+                             <div>
+                                <span class="text-decoration-line-through text-muted small me-1">Rp @item.Harga.ToString("N0")</span>
+                                <span class="text-danger fw-bold">Rp @item.HargaSetelahDiskon.ToString("N0")</span>
+                                <span class="badge bg-danger ms-1">-@item.Diskon.ToString("0")%</span>
+                             </div>
+                        }
+                        else
+                        {
+                            <span class="text-primary fw-bold">Rp @item.Harga.ToString("N0")</span>
+                        }
+
+                        @if (item.Stok > 0)
+                        {
+                            <small class="text-success fw-bold">@item.Stok Pcs</small>
+                        }
+                        else
+                        {
+                            <small class="text-danger fw-bold">Habis</small>
+                        }
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<!-- Modal Tambah Menu -->
+<div class="modal fade" id="modalTambahProduk" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title fw-bold">Tambah Menu Baru</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form asp-action="TambahProduk" method="post" enctype="multipart/form-data">
+                <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto;">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Kode Barang</label>
+                        <input name="KodeBarang" id="inputKodeBarang" class="form-control form-control-lg bg-light" placeholder="Otomatis..." readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nama Menu</label>
+                        <input name="NamaProduk" class="form-control form-control-lg bg-light" placeholder="Contoh: Burger Spesial" required />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Kategori</label>
+                            <select name="KategoriId" id="selectKategori" class="form-select form-select-lg bg-light" required onchange="generateKodeBarang()">
+                                <option value="">-- Pilih --</option>
+                                @if (ViewBag.KategoriId != null)
+                                {
+                                    foreach (var kat in ViewBag.KategoriId as List<kampungburgerpage.Models.Kategori>)
+                                    {
+                                        <option value="@kat.Id">@kat.NamaKategori</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Harga (Rp)</label>
+                            <input name="Harga" type="number" class="form-control form-control-lg bg-light" placeholder="0" required />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Diskon Umum (%)</label>
+                            <input name="Diskon" type="number" class="form-control form-control-lg bg-light" value="0" min="0" max="100" />
+                            <small class="text-muted">Berlaku untuk semua pelanggan</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Diskon Member (%)</label>
+                            <input name="DiskonMember" type="number" class="form-control form-control-lg bg-light" value="0" min="0" max="100" />
+                            <small class="text-muted">Diskon tambahan khusus member</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Stok Awal</label>
+                        <input name="Stok" type="number" class="form-control bg-light" value="50" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Deskripsi Menu</label>
+                        <textarea name="Deskripsi" class="form-control bg-light" rows="3" placeholder="Jelaskan isi menu ini... (Opsional)"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Foto</label>
+                        <input type="file" name="fileGambar" class="form-control" accept="image/*" onchange="previewImageModal(event)" />
+                        <div class="mt-3 text-center">
+                            <img id="imgPreviewModal" src="#" class="rounded shadow-sm d-none" style="height: 150px; object-fit: cover;" />
+                        </div>
+                    </div>
+
+                    <!-- Bahan Baku Section -->
+                    <hr class="my-4" />
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label fw-bold mb-0">
+                                <i class="bi bi-box-seam me-1"></i> Bahan Baku yang Digunakan
+                            </label>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="tambahBarisBahan()">
+                                <i class="bi bi-plus-lg me-1"></i> Tambah Bahan
+                            </button>
+                        </div>
+                        <small class="text-muted d-block mb-3">Pilih bahan baku dan jumlah yang digunakan untuk menu ini. Stok akan berkurang saat menu dibuat.</small>
+
+                        <div id="containerBahanBaku">
+                            <!-- Baris bahan baku akan ditambahkan di sini via JavaScript -->
+                        </div>
+
+                        <div id="emptyBahanInfo" class="text-center text-muted py-3 border rounded bg-light">
+                            <i class="bi bi-info-circle me-1"></i> Klik "Tambah Bahan" untuk memilih bahan baku
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold">Simpan Menu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .product-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+    .add-card:hover {
+        background-color: #f8f9fa;
+        border-color: #adb5bd !important;
+    }
+</style>
+
+<script>
+    // Data bahan baku dari server
+    const dataBahanBaku = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(bahanBakuList.Select(b => new { b.Id, b.NamaBahan, b.Satuan, b.StokSaatIni })));
+    let bahanCounter = 0;
+
+    function tambahBarisBahan() {
+        bahanCounter++;
+        document.getElementById('emptyBahanInfo').style.display = 'none';
+
+        const container = document.getElementById('containerBahanBaku');
+        const row = document.createElement('div');
+        row.className = 'row g-2 mb-2 align-items-end bahan-row';
+        row.id = 'bahanRow-' + bahanCounter;
+
+        let options = '<option value="">-- Pilih Bahan --</option>';
+        dataBahanBaku.forEach(b => {
+            const disabled = b.StokSaatIni <= 0 ? 'disabled' : '';
+            const stokInfo = b.StokSaatIni <= 0 ? ' (Habis)' : ` (Stok: ${b.StokSaatIni} ${b.Satuan})`;
+            options += `<option value="${b.Id}" data-stok="${b.StokSaatIni}" data-satuan="${b.Satuan}" ${disabled}>${b.NamaBahan}${stokInfo}</option>`;
+        });
+
+        row.innerHTML = `
+            <div class="col-md-5">
+                <select name="bahanBakuIds" class="form-select form-select-sm" required onchange="updateStokInfo(this)">
+                    ${options}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <div class="input-group input-group-sm">
+                    <input name="jumlahDigunakan" type="number" class="form-control" placeholder="Jumlah" min="1" required />
+                    <span class="input-group-text satuan-label">-</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted stok-info">Pilih bahan dulu</small>
+            </div>
+            <div class="col-md-1">
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="hapusBarisBahan('bahanRow-${bahanCounter}')">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        `;
+
+        container.appendChild(row);
+    }
+
+    function hapusBarisBahan(id) {
+        document.getElementById(id).remove();
+        const container = document.getElementById('containerBahanBaku');
+        if (container.children.length === 0) {
+            document.getElementById('emptyBahanInfo').style.display = 'block';
+        }
+    }
+
+    function updateStokInfo(selectEl) {
+        const row = selectEl.closest('.bahan-row');
+        const option = selectEl.selectedOptions[0];
+        const satuanLabel = row.querySelector('.satuan-label');
+        const stokInfo = row.querySelector('.stok-info');
+        const jumlahInput = row.querySelector('input[name="jumlahDigunakan"]');
+
+        if (option.value) {
+            const stok = parseInt(option.dataset.stok);
+            const satuan = option.dataset.satuan;
+            satuanLabel.textContent = satuan;
+            stokInfo.innerHTML = `<span class="${stok <= 5 ? 'text-warning' : 'text-success'}">Tersedia: ${stok} ${satuan}</span>`;
+            jumlahInput.max = stok;
+        } else {
+            satuanLabel.textContent = '-';
+            stokInfo.textContent = 'Pilih bahan dulu';
+            jumlahInput.removeAttribute('max');
+        }
+    }
+
+    function previewImageModal(event) {
+        var reader = new FileReader();
+        reader.onload = function () {
+            var output = document.getElementById('imgPreviewModal');
+            output.src = reader.result;
+            output.classList.remove('d-none');
+        }
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function generateKodeBarang() {
+        var kategoriId = document.getElementById("selectKategori").value;
+        if (kategoriId) {
+            fetch('/HeadChef/GetNextKodeBarang?kategoriId=' + kategoriId)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("inputKodeBarang").value = data.kode;
+                })
+                .catch(error => console.error('Error:', error));
+        } else {
+             document.getElementById("inputKodeBarang").value = "";
+        }
+    }
+</script>

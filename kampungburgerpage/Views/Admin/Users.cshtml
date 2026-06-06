@@ -1,0 +1,79 @@
+@model IEnumerable<kampungburgerpage.Models.User>
+
+@{
+    ViewData["Title"] = "Daftar Pengguna";
+}
+
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h1 class="mt-4">Manajemen Pengguna</h1>
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-action="Index">Dasbor</a></li>
+            <li class="breadcrumb-item active">Pengguna</li>
+        </ol>
+    </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <a asp-action="TambahUser" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Tambah Pengguna Baru
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-header">
+        <i class="fas fa-table me-1"></i>
+        Daftar Pengguna Sistem
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped" id="datatablesSimple">
+                <thead>
+                    <tr>
+                        <th>Nama Pengguna</th>
+                        <th>Peran</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Username</td>
+                            <td>
+                                @if(item.Role.ToString() == "Owner")
+                                {
+                                    <span class="badge bg-dark">Pemilik</span>
+                                }
+                                else if(item.Role.ToString() == "Supervisor")
+                                {
+                                    <span class="badge bg-info text-dark">Supervisor</span>
+                                }
+                                else if(item.Role.ToString() == "HeadChef")
+                                {
+                                    <span class="badge bg-warning text-dark">Head Chef</span>
+                                }
+                                else if(item.Role.ToString() == "Kasir")
+                                {
+                                    <span class="badge bg-secondary">Kasir</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-dark">@item.Role</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="EditUser" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
+                                    <span class="fas fa-edit">Ubah</span>
+                                </a>
+                                <form asp-action="HapusUser" asp-route-id="@item.Id" class="d-inline" onsubmit="confirmSubmit(event, this, 'Apakah Anda yakin ingin menghapus pengguna ini?');">                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <span class="fas fa-trash">Hapus</span>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

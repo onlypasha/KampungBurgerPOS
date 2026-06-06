@@ -1,0 +1,98 @@
+@model List<kampungburgerpage.Models.Transaksi>
+@{
+    ViewData["Title"] = "Laporan Penjualan";
+    Layout = "~/Views/Shared/_LayoutSupervisor.cshtml";
+}
+
+<style>
+    .filter-card { background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,0.06); padding:1.25rem; margin-bottom:1rem; }
+    .summary-card { background:linear-gradient(135deg,#2e4b8f,#3a5ab5); border-radius:14px; padding:1.25rem 1.5rem; color:#fff; margin-bottom:1rem; }
+    .table-card { background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow:hidden; }
+    .table thead th { background:#f0f3fb; color:#3a5ab5; font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; border-bottom:2px solid #dde3f0; padding:0.85rem 1rem; }
+    .table tbody td { padding:0.8rem 1rem; vertical-align:middle; border-bottom:1px solid #f0f3fb; }
+    .table tbody tr:last-child td { border-bottom:none; }
+    .table tbody tr:hover { background:#f8f9fe; }
+    .metode-badge { background:#e8ecf9; color:#3a5ab5; border-radius:6px; padding:2px 8px; font-size:0.78rem; font-weight:500; }
+</style>
+
+<!-- Filter -->
+<div class="filter-card">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-sm-4">
+            <label class="form-label fw-semibold" style="font-size:0.85rem;">Dari Tanggal</label>
+            <input type="date" name="dari" value="@ViewBag.Dari" class="form-control rounded-3" />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label fw-semibold" style="font-size:0.85rem;">Sampai Tanggal</label>
+            <input type="date" name="sampai" value="@ViewBag.Sampai" class="form-control rounded-3" />
+        </div>
+        <div class="col-sm-4">
+            <button type="submit" class="btn btn-primary rounded-3 w-100">
+                <i class="bi bi-funnel me-1"></i> Tampilkan
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Ringkasan -->
+<div class="summary-card d-flex flex-wrap gap-4 mb-3">
+    <div>
+        <div style="font-size:0.78rem;opacity:0.8;">TOTAL TRANSAKSI</div>
+        <div class="fw-bold fs-4">@ViewBag.JumlahTransaksi transaksi</div>
+    </div>
+    <div>
+        <div style="font-size:0.78rem;opacity:0.8;">TOTAL PENJUALAN</div>
+        <div class="fw-bold fs-4">Rp @String.Format("{0:N0}", ViewBag.TotalPenjualan)</div>
+    </div>
+    <div>
+        <div style="font-size:0.78rem;opacity:0.8;">PERIODE</div>
+        <div class="fw-bold" style="font-size:1rem;">@ViewBag.Dari  s/d  @ViewBag.Sampai</div>
+    </div>
+</div>
+
+<div class="table-card">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-receipt fs-1 text-muted"></i>
+            <p class="text-muted mt-2">Tidak ada transaksi pada periode ini.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Tanggal & Waktu</th>
+                    <th>Kasir</th>
+                    <th>Metode</th>
+                    <th>Items</th>
+                    <th class="text-end">Total Bayar</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td>
+                            <div style="font-size:0.88rem;font-weight:500;">@t.TanggalTransaksi.ToString("dd MMM yyyy")</div>
+                            <div style="font-size:0.78rem;color:#888;">@t.TanggalTransaksi.ToString("HH:mm")</div>
+                        </td>
+                        <td style="font-size:0.88rem;">@(t.User?.Username ?? "-")</td>
+                        <td><span class="metode-badge">@t.MetodePembayaran</span></td>
+                        <td style="font-size:0.85rem;color:#555;">@(t.TransaksiDetails?.Count ?? 0) item</td>
+                        <td class="text-end fw-semibold" style="color:#1a2540;">Rp @String.Format("{0:N0}", t.TotalBayar)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr style="background:#f0f3fb;">
+                    <td colspan="5" class="text-end fw-bold" style="padding:0.85rem 1rem;color:#1a2540;">Total Keseluruhan</td>
+                    <td class="text-end fw-bold" style="padding:0.85rem 1rem;color:#3a5ab5;font-size:1.05rem;">
+                        Rp @String.Format("{0:N0}", ViewBag.TotalPenjualan)
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    }
+</div>

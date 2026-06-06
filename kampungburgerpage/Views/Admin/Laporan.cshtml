@@ -1,0 +1,190 @@
+@model IEnumerable<kampungburgerpage.Models.Transaksi>
+@{
+    ViewData["Title"] = "Laporan Penjualan";
+    Layout = "_LayoutAdmin";
+}
+
+<div class="row mb-4 d-print-none">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Dari Tanggal</label>
+                        <input type="date" name="dari" value="@ViewBag.Dari" class="form-control rounded-3" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Sampai Tanggal</label>
+                        <input type="date" name="sampai" value="@ViewBag.Sampai" class="form-control rounded-3" />
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-3 w-100">
+                                <i class="bi bi-filter me-2"></i> Filter
+                            </button>
+                            <button type="button" onclick="window.print()" class="btn btn-outline-secondary rounded-3">
+                                <i class="bi bi-printer"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 bg-primary text-white h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="icon-box bg-white bg-opacity-25 rounded-3 p-2">
+                        <i class="bi bi-currency-dollar fs-4"></i>
+                    </div>
+                    <span class="badge bg-white bg-opacity-25">Total Pendapatan</span>
+                </div>
+                <h3 class="fw-bold mb-0">Rp @ViewBag.TotalPenjualan.ToString("N0")</h3>
+                <small class="opacity-75">Periode Terpilih</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 bg-success text-white h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="icon-box bg-white bg-opacity-25 rounded-3 p-2">
+                        <i class="bi bi-cart-check fs-4"></i>
+                    </div>
+                    <span class="badge bg-white bg-opacity-25">Total Transaksi</span>
+                </div>
+                <h3 class="fw-bold mb-0">@ViewBag.JumlahTransaksi</h3>
+                <small class="opacity-75">Pesanan Berhasil</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 bg-info text-white h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="icon-box bg-white bg-opacity-25 rounded-3 p-2">
+                        <i class="bi bi-graph-up-arrow fs-4"></i>
+                    </div>
+                    <span class="badge bg-white bg-opacity-25">Rata-rata / Order</span>
+                </div>
+                <h3 class="fw-bold mb-0">Rp @ViewBag.RataRataTransaksi.ToString("N0")</h3>
+                <small class="opacity-75">Nilai per Transaksi</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Tabel Transaksi -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-transparent border-0 p-4 pb-0">
+                <h5 class="fw-bold mb-0">Riwayat Transaksi</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4 border-0 py-3">Waktu</th>
+                                <th class="border-0 py-3">Kasir</th>
+                                <th class="border-0 py-3">Metode</th>
+                                <th class="border-0 py-3 text-end pe-4">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        Tidak ada transaksi ditemukan pada periode ini.
+                                    </td>
+                                </tr>
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-semibold">@item.TanggalTransaksi.ToString("dd MMM yyyy")</div>
+                                        <small class="text-muted">@item.TanggalTransaksi.ToString("HH:mm")</small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-secondary bg-opacity-10 text-secondary rounded-circle p-2 me-2" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-size:0.75rem;">
+                                                <i class="bi bi-person"></i>
+                                            </div>
+                                            <span>@(item.User?.Username ?? "System")</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill bg-light text-dark border">
+                                            @item.MetodePembayaran
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <span class="fw-bold text-primary">Rp @item.TotalBayar.ToString("N0")</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Produk -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-transparent border-0 p-4 pb-0">
+                <h5 class="fw-bold mb-0">5 Produk Terlaris</h5>
+            </div>
+            <div class="card-body p-4">
+                @if (ViewBag.TopProduk == null || !((IEnumerable<dynamic>)ViewBag.TopProduk).Any())
+                {
+                    <div class="text-center py-4 text-muted small">
+                        Belum ada data penjualan produk.
+                    </div>
+                }
+                else
+                {
+                    @foreach (var p in ViewBag.TopProduk)
+                    {
+                        <div class="d-flex align-items-center mb-4 last-child-mb-0">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1 fw-bold">@p.Nama</h6>
+                                <div class="progress rounded-pill" style="height: 6px;">
+                                    @{
+                                        var maxTerjual = ((IEnumerable<dynamic>)ViewBag.TopProduk).First().TotalTerjual;
+                                        var percent = (double)p.TotalTerjual / maxTerjual * 100;
+                                    }
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: @(percent)%"></div>
+                                </div>
+                            </div>
+                            <div class="ms-3 text-end">
+                                <div class="fw-bold">@p.TotalTerjual x</div>
+                                <small class="text-muted">Rp @p.TotalPendapatan.ToString("N0")</small>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .last-child-mb-0:last-child { margin-bottom: 0 !important; }
+        @@media print {
+            .sidebar, .page-header, .mobile-header, .btn-logout { display: none !important; }
+            .main-content { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+            .card { border: 1px solid #eee !important; box-shadow: none !important; }
+            body { background: white !important; }
+        }
+    </style>
+}

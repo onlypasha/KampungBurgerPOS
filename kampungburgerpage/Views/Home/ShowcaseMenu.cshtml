@@ -1,0 +1,98 @@
+﻿@{
+    ViewData["Title"] = "Menu Kami";
+    var menuGrouped = ViewBag.MenuGrouped as Dictionary<string, List<kampungburgerpage.Models.Produk>>;
+    var categories = menuGrouped?.Keys.ToList() ?? new List<string>();
+}
+
+<section id="menu" class="menu section">
+
+    <!-- Section Title -->
+    <div class="container section-title" data-aos="fade-up">
+        <h2>Menu Kami</h2>
+    </div><!-- End Section Title -->
+
+    <div class="container">
+
+        @if (categories.Any())
+        {
+            <ul class="nav nav-tabs d-flex justify-content-center" data-aos="fade-up" data-aos-delay="100">
+                @for (int i = 0; i < categories.Count; i++)
+                {
+                    var catId = "menu-cat-" + i;
+                    <li class="nav-item">
+                        <a class="nav-link @(i == 0 ? "active show" : "")" data-bs-toggle="tab" data-bs-target="#@catId">
+                            <h4>@categories[i]</h4>
+                        </a>
+                    </li>
+                }
+            </ul>
+
+            <div class="tab-content" data-aos="fade-up" data-aos-delay="200">
+                @for (int i = 0; i < categories.Count; i++)
+                {
+                    var catId = "menu-cat-" + i;
+                    var catName = categories[i];
+                    var products = menuGrouped![catName];
+
+                    <div class="tab-pane fade @(i == 0 ? "active show" : "")" id="@catId">
+
+                        <div class="tab-header text-center">
+                            <p>Menu</p>
+                            <h3>@catName</h3>
+                        </div>
+
+                        <div class="row gy-5">
+                            @foreach (var item in products)
+                            {
+                                <div class="col-lg-4 menu-item">
+                                    @if (!string.IsNullOrEmpty(item.GambarUrl))
+                                    {
+                                        <a href="@Url.Content(item.GambarUrl)" class="glightbox" data-glightbox="title: @item.NamaProduk">
+                                            <img src="@Url.Content(item.GambarUrl)" class="menu-img img-fluid" alt="@item.NamaProduk">
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <div class="menu-img-placeholder d-flex align-items-center justify-content-center bg-light rounded" style="height: 200px;">
+                                            <i class="bi bi-image text-muted fs-1"></i>
+                                        </div>
+                                    }
+                                    <h4>@item.NamaProduk</h4>
+                                    @if (!string.IsNullOrEmpty(item.Deskripsi))
+                                    {
+                                        <p class="ingredients">@item.Deskripsi</p>
+                                    }
+                                    <p class="price">
+                                        @if (item.Diskon > 0)
+                                        {
+                                            <del class="text-muted small">Rp @item.Harga.ToString("N0")</del>
+                                            <text> </text>
+                                        }
+                                        Rp @item.HargaSetelahDiskon.ToString("N0")
+                                    </p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted"></i>
+                <p class="text-muted mt-2">Belum ada menu tersedia.</p>
+            </div>
+        }
+    </div>
+
+</section>
+
+@section Scripts {
+    <script>
+        // Inisialisasi GLightbox untuk gambar menu
+        const lightbox = GLightbox({
+            selector: '.glightbox'
+        });
+    </script>
+}

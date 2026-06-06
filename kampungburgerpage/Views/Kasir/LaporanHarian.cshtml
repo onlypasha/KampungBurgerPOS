@@ -1,0 +1,79 @@
+@model IEnumerable<kampungburgerpage.Models.Transaksi>
+
+@{
+    ViewData["Title"] = "Laporan Harian";
+    Layout = "~/Views/Shared/_LayoutKasir.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold">Laporan Harian</h1>
+            <p class="text-muted">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Kembali
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
+                <div class="card-body p-4">
+                    <h6 class="text-white-50">Total Transaksi</h6>
+                    <h2 class="fw-bold">@ViewBag.JumlahTransaksi</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-success text-white">
+                <div class="card-body p-4">
+                    <h6 class="text-white-50">Total Penjualan</h6>
+                    <h2 class="fw-bold">Rp @(((decimal)ViewBag.TotalPenjualan).ToString("N0"))</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Table -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-table me-2"></i>Daftar Transaksi</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Waktu</th>
+                            <th>Kasir</th>
+                            <th>Metode</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-end pe-4">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.TanggalTransaksi.ToString("HH:mm")</td>
+                                <td>@item.User?.Username</td>
+                                <td>
+                                    <span class="badge bg-secondary">@item.MetodePembayaran</span>
+                                </td>
+                                <td class="text-end fw-bold">Rp @item.TotalBayar.ToString("N0")</td>
+                                <td class="text-end pe-4">
+                                    <a asp-action="CetakStruk" asp-route-transaksiId="@item.id" asp-route-tipe="customer" 
+                                       class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="bi bi-printer"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

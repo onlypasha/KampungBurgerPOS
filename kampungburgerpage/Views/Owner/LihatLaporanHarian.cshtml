@@ -1,0 +1,73 @@
+@model List<kampungburgerpage.Models.Transaksi>
+@{
+    ViewData["Title"] = "Laporan Harian (Read-Only)";
+    Layout = "~/Views/Shared/_LayoutOwner.cshtml";
+}
+
+<style>
+    .table-card { background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow:hidden; }
+    .table thead th { background:#fdf6ef; color:#6b5740; font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; border-bottom:2px solid #f0e8df; padding:0.85rem 1rem; }
+    .table tbody td { padding:0.8rem 1rem; vertical-align:middle; border-bottom:1px solid #f8f2ec; }
+    .table tbody tr:last-child td { border-bottom: none; }
+    .table tbody tr:hover { background:#fffbf7; }
+    .readonly-banner { background:linear-gradient(135deg,#fdf6ef,#fde8c8); border:1px solid #f0c78a; border-radius:12px; padding:0.75rem 1.25rem; font-size:0.85rem; color:#7d5a1e; margin-bottom:1rem; }
+    .stat-summary { background:#fff; border-radius:12px; padding:1rem 1.5rem; box-shadow:0 2px 8px rgba(0,0,0,0.05); margin-bottom:1rem; }
+    .metode-badge { background:#e8f4fd; color:#2980b9; border-radius:6px; padding:2px 8px; font-size:0.78rem; font-weight:500; }
+</style>
+
+<div class="readonly-banner d-flex align-items-center gap-2">
+    <i class="bi bi-eye fs-5"></i>
+    <span><strong>Mode Lihat.</strong> Laporan harian kasir hari ini — @DateTime.Today.ToString("dd MMMM yyyy")</span>
+</div>
+
+<div class="stat-summary d-flex gap-4 flex-wrap align-items-center justify-content-between">
+    <div class="d-flex gap-4 flex-wrap">
+        <div>
+            <span class="text-muted" style="font-size:0.8rem;">TOTAL TRANSAKSI</span>
+            <div class="fw-bold fs-5">@ViewBag.JumlahTransaksi transaksi</div>
+        </div>
+        <div>
+            <span class="text-muted" style="font-size:0.8rem;">TOTAL PENJUALAN</span>
+            <div class="fw-bold fs-5">Rp @String.Format("{0:N0}", ViewBag.TotalPenjualan)</div>
+        </div>
+    </div>
+    <div>
+        <a asp-controller="Owner" asp-action="ExportLaporanPenjualan" class="btn btn-success rounded-pill px-4">
+            <i class="bi bi-file-earmark-excel me-2"></i>Ekspor Excel Hari Ini
+        </a>
+    </div>
+</div>
+
+<div class="table-card">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-receipt fs-1 text-muted"></i>
+            <p class="text-muted mt-2">Belum ada transaksi hari ini.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Waktu</th>
+                    <th>Kasir</th>
+                    <th>Metode</th>
+                    <th class="text-end">Total Bayar</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td style="font-size:0.88rem;">@t.TanggalTransaksi.ToString("HH:mm")</td>
+                        <td style="font-size:0.85rem;">@(t.User?.Username ?? "-")</td>
+                        <td><span class="metode-badge">@t.MetodePembayaran</span></td>
+                        <td class="text-end fw-semibold">Rp @String.Format("{0:N0}", t.TotalBayar)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

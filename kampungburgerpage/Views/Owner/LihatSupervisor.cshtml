@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "Pantau Supervisor (Read-Only)";
+    Layout = "~/Views/Shared/_LayoutOwner.cshtml";
+}
+
+<style>
+    .stat-card { background:#fff; border-radius:14px; padding:1.5rem; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+    .stat-card .label { font-size:0.8rem; color:#888; font-weight:500; text-transform:uppercase; letter-spacing:0.05em; }
+    .stat-card .value { font-size:1.8rem; font-weight:700; color:#2c2416; margin-top:0.25rem; }
+    .card-purple { border-left:4px solid #9b59b6; }
+    .card-blue   { border-left:4px solid #3498db; }
+    .readonly-banner { background:linear-gradient(135deg,#fdf6ef,#fde8c8); border:1px solid #f0c78a; border-radius:12px; padding:0.75rem 1.25rem; font-size:0.85rem; color:#7d5a1e; margin-bottom:1rem; }
+    .section-card { background:#fff; border-radius:14px; padding:1.25rem; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+    .rank-item { display:flex; align-items:center; padding:0.65rem 0; border-bottom:1px solid #f5efe8; }
+    .rank-item:last-child { border-bottom:none; }
+    .rank-num { width:28px; height:28px; border-radius:50%; background:#fdf0de; color:#e67e22; font-weight:700; font-size:0.85rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .rank-num.top { background:#e67e22; color:#fff; }
+    .badge-menipis { background:#fdecea; color:#e74c3c; font-weight:500; border-radius:6px; padding:2px 8px; font-size:0.78rem; }
+    .badge-aman { background:#eafaf1; color:#27ae60; font-weight:500; border-radius:6px; padding:2px 8px; font-size:0.78rem; }
+</style>
+
+<div class="readonly-banner d-flex align-items-center gap-2">
+    <i class="bi bi-eye fs-5"></i>
+    <span><strong>Mode Lihat.</strong> Memantau halaman Supervisor — statistik bulan @DateTime.Now.ToString("MMMM yyyy").</span>
+</div>
+
+<!-- Statistik Bulan Ini -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6">
+        <div class="stat-card card-purple">
+            <div class="label">Total Penjualan Bulan Ini</div>
+            <div class="value" style="font-size:1.5rem;">Rp @String.Format("{0:N0}", ViewBag.PenjualanBulanIni)</div>
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <div class="stat-card card-blue">
+            <div class="label">Total Transaksi Bulan Ini</div>
+            <div class="value">@ViewBag.TransaksiBulanIni</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Top Produk Terlaris -->
+    <div class="col-lg-6">
+        <div class="section-card">
+            <h6 class="fw-bold mb-3" style="color:#2c2416;">
+                <i class="bi bi-trophy text-warning me-2"></i>Produk Terlaris Bulan Ini
+            </h6>
+            @{
+                var topProduk = ViewBag.TopProduk as dynamic;
+            }
+            @if (topProduk == null)
+            {
+                <p class="text-muted text-center py-3">Belum ada data penjualan bulan ini.</p>
+            }
+            else
+            {
+                int rank = 0;
+                foreach (var p in topProduk)
+                {
+                    rank++;
+                    <div class="rank-item">
+                        <div class="rank-num @(rank == 1 ? "top" : "")">@rank</div>
+                        <div class="ms-3 flex-grow-1 fw-semibold" style="font-size:0.95rem;">@p.Nama</div>
+                        <div class="text-end">
+                            <span class="fw-bold" style="color:#e67e22;">@p.Total pcs</span>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Bahan Baku Menipis -->
+    <div class="col-lg-6">
+        <div class="section-card">
+            <h6 class="fw-bold mb-3" style="color:#2c2416;">
+                <i class="bi bi-exclamation-circle text-danger me-2"></i>Bahan Baku Menipis
+            </h6>
+            @{
+                var bahanMenipis = ViewBag.BahanMenipis as List<kampungburgerpage.Models.BahanBaku>;
+            }
+            @if (bahanMenipis == null || !bahanMenipis.Any())
+            {
+                <div class="text-center py-3">
+                    <i class="bi bi-check-circle text-success fs-2"></i>
+                    <p class="text-muted mt-2 mb-0">Semua stok aman!</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var b in bahanMenipis)
+                {
+                    <div class="rank-item">
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold" style="font-size:0.9rem;">@b.NamaBahan</div>
+                            <div class="text-muted" style="font-size:0.78rem;">@(b.Kategori ?? "-")</div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge-menipis">@b.StokSaatIni / @b.StokMinimum @b.Satuan</span>
+                        </div>
+                    </div>
+                }
+                <div class="mt-2 pt-1" style="font-size:0.78rem; color:#888;">
+                    <i class="bi bi-info-circle me-1"></i>Restock dilakukan oleh Supervisor.
+                </div>
+            }
+        </div>
+    </div>
+</div>

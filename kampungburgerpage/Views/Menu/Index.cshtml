@@ -1,0 +1,225 @@
+﻿@{
+    ViewData["Title"] = "Menu Digital";
+    Layout = "~/Views/Shared/_LayoutMenu.cshtml";
+}
+
+<div class="container py-5">
+    
+    <!-- Menu Header -->
+    <div class="text-center mb-5" data-aos="fade-up">
+        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-3 fw-bold">MENU KAMI</span>
+        <h1 class="display-3 fw-bold mb-3">Mau Makan Apa Hari Ini?</h1>
+        
+        <!-- Search & Filter Area -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-6 col-lg-5">
+                <div class="input-group input-group-lg shadow-sm rounded-pill overflow-hidden border">
+                    <span class="input-group-text border-0 bg-white ps-4"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="menuSearch" class="form-control border-0 py-3" placeholder="Cari burger favoritmu...">
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center flex-wrap gap-2 mt-4" id="categoryFilters">
+            <button class="btn btn-outline-warning rounded-pill active px-4" data-category="all">Semua</button>
+            @foreach (var cat in ViewBag.Categories)
+            {
+                <button class="btn btn-outline-warning rounded-pill px-4" data-category="@cat.NamaKategori">@cat.NamaKategori</button>
+            }
+        </div>
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4" id="menuContainer">
+        @foreach (var item in Model)
+        {
+            <div class="col menu-item-col" data-category="@item.Kategori?.NamaKategori" data-name="@item.NamaProduk.ToLower()">
+                <div class="menu-card h-100 position-relative">
+                    
+                    <!-- Image Area -->
+                    <div class="img-wrapper">
+                        @if (!string.IsNullOrEmpty(item.GambarUrl))
+                        {
+                            <img src="@item.GambarUrl" class="img-fluid" alt="@item.NamaProduk">
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-center align-items-center h-100 bg-secondary">
+                                <span class="fs-1">🍔</span>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Content Area -->
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-white text-dark border shadow-sm">@item.Kategori?.NamaKategori</span>
+                        </div>
+                        
+                        <h3 class="h4 fw-bold mb-2">@item.NamaProduk</h3>
+                        <p class="text-muted small mb-4 line-clamp-2">
+                             @(item.Deskripsi ?? "Deskripsi menu belum tersedia. Tapi rasanya pasti enak!")
+                        </p>
+
+                        <div class="d-flex justify-content-between align-items-end mt-auto">
+                            <div>
+                                <small class="text-secondary d-block text-uppercase fw-bold" style="font-size: 0.7rem;">HARGA</small>
+                                @{
+                                    var isMember = (bool)(ViewBag.IsMember ?? false);
+                                    var hasDiskon = item.Diskon > 0;
+                                    var hasDiskonMember = item.DiskonMember > 0;
+                                }
+                                
+                                @if (isMember && hasDiskonMember)
+                                {
+                                    <!-- Tampilan Harga Member -->
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="text-decoration-line-through text-muted small">Rp @item.HargaSetelahDiskon.ToString("N0")</span>
+                                        <span class="badge bg-success rounded-pill"><i class="bi bi-star-fill me-1"></i>Member</span>
+                                    </div>
+                                    <span class="h4 fw-bold text-success mb-0">Rp @item.HargaMember.ToString("N0")</span>
+                                }
+                                else if (hasDiskon)
+                                {
+                                    <!-- Tampilan Diskon Biasa -->
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-decoration-line-through text-muted small">Rp @item.Harga.ToString("N0")</span>
+                                        <span class="badge bg-danger rounded-pill">-@item.Diskon.ToString("0")%</span>
+                                    </div>
+                                    <span class="h4 fw-bold text-danger mb-0">Rp @item.HargaSetelahDiskon.ToString("N0")</span>
+                                }
+                                else
+                                {
+                                    <!-- Harga Normal -->
+                                    <span class="h4 fw-bold text-warning mb-0">Rp @item.Harga.ToString("N0")</span>
+                                }
+                            </div>
+                        </div>
+                        <a asp-controller="Keranjang" asp-action="Tambah" asp-route-id="@item.Id" class="btn btn-primary rounded-circle btn-cart shadow-lg">
+                            <i class="bi bi-plus-lg"></i>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+
+<!-- Floating Cart Button -->
+<a asp-controller="Keranjang" asp-action="Index" class="btn btn-warning position-fixed bottom-0 end-0 m-4 rounded-circle shadow-lg d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; z-index: 1000;">
+    <i class="bi bi-cart3 fs-3 text-white"></i>
+</a>
+
+<style>
+    .menu-card {
+        background: #ffffff;
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(0,0,0,0.05); /* Light border */
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05); /* Subtle shadow */
+    }
+
+    .menu-card:hover {
+        transform: translateY(-10px);
+        background: #ffffff;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        border-color: rgba(255, 159, 28, 0.5);
+    }
+
+    .img-wrapper {
+        height: 250px;
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+        background-color: #f8f9fa; /* Light placeholder bg */
+    }
+
+    .img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .menu-card:hover .img-wrapper img {
+        transform: scale(1.1);
+    }
+
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .text-warning {
+        color: #ff9f1c !important;
+    }
+
+    .btn-primary {
+        background-color: #ff9f1c;
+        border-color: #ff9f1c;
+        color: #fff; /* White icon */
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(255, 159, 28, 0.3);
+    }
+
+    .btn-primary:hover {
+        background-color: #e88d0c; /* Darker orange on hover */
+        border-color: #e88d0c;
+        transform: rotate(90deg) scale(1.1);
+        color: #fff;
+    }
+    </style>
+
+    @section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchInput = document.getElementById('menuSearch');
+            const categoryButtons = document.querySelectorAll('#categoryFilters button');
+            const menuItems = document.querySelectorAll('.menu-item-col');
+            let currentCategory = 'all';
+
+            function filterMenu() {
+                const searchTerm = searchInput.value.toLowerCase();
+
+                menuItems.forEach(item => {
+                    const itemName = item.getAttribute('data-name');
+                    const itemCategory = item.getAttribute('data-category');
+
+                    const matchesSearch = itemName.includes(searchTerm);
+                    const matchesCategory = currentCategory === 'all' || itemCategory === currentCategory;
+
+                    if (matchesSearch && matchesCategory) {
+                        item.classList.remove('d-none');
+                        // Optional: Re-trigger AOS if needed, but d-none might interfere
+                    } else {
+                        item.classList.add('d-none');
+                    }
+                });
+            }
+
+            searchInput.addEventListener('input', filterMenu);
+
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    // Update active state
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+
+                    currentCategory = this.getAttribute('data-category');
+                    filterMenu();
+                });
+            });
+        });
+    </script>
+    }

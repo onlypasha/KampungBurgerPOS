@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Head Chef</title>
+
+    <link rel="stylesheet" href="~/vendor/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --sidebar-bg: #1a2540;
+            --sidebar-hover: #243055;
+            --accent: #e67e22;
+            --accent-light: #f39c12;
+            --text-muted: #8899bb;
+        }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #eef1f8; }
+        .sidebar { background: var(--sidebar-bg); min-height: 100vh; display: flex; flex-direction: column; }
+        .sidebar .brand {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            background: linear-gradient(135deg, #d35400, #e67e22);
+        }
+        .sidebar .brand h5 { font-weight: 600; color: #fff; margin: 0; font-size: 1rem; }
+        .sidebar .brand small { color: rgba(255,255,255,0.8); font-size: 0.75rem; }
+        .sidebar .nav-link {
+            color: #8899bb; padding: 0.7rem 1rem; font-size: 0.88rem;
+            border-radius: 8px; margin: 3px 8px; transition: all 0.2s;
+        }
+        .sidebar .nav-link:hover { background: var(--sidebar-hover); color: #fff; }
+        .sidebar .nav-link.active { background: var(--accent); color: #fff; font-weight: 500; }
+        .sidebar .nav-link i { width: 24px; text-align: center; font-size: 1.05rem; }
+        .nav-section-label {
+            color: var(--text-muted); font-size: 0.7rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.08em; padding: 0.8rem 1.2rem 0.3rem;
+        }
+        .main-content { background: #eef1f8; }
+        .page-header {
+            background: #fff; border-bottom: 1px solid #dde3f0;
+            padding: 1rem 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        .page-header h1 { font-size: 1.25rem; font-weight: 600; color: #1a2540; margin: 0; }
+        .content-wrapper { padding: 1.5rem; }
+        .btn-logout {
+            background: rgba(192,57,43,0.1); border: 1px solid rgba(192,57,43,0.3);
+            color: #e74c3c; font-size: 0.85rem; padding: 0.6rem 1rem; border-radius: 8px;
+            transition: all 0.2s ease; display: flex; align-items: center;
+            justify-content: center; gap: 0.5rem; font-weight: 500; text-decoration: none;
+        }
+        .btn-logout:hover {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            border-color: transparent; color: #fff;
+            box-shadow: 0 4px 12px rgba(192,57,43,0.35); transform: translateY(-1px);
+        }
+        .mobile-header { background: var(--sidebar-bg); }
+        .user-badge { background: rgba(255,255,255,0.07); border-radius: 8px; padding: 0.75rem; margin: 0 8px; }
+        .user-badge .name { color: #fff; font-weight: 500; font-size: 0.9rem; }
+        .user-badge .role { color: var(--text-muted); font-size: 0.75rem; }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Header -->
+    <nav class="navbar mobile-header sticky-top d-lg-none">
+        <div class="container-fluid">
+            <span class="navbar-brand text-white fw-semibold mb-0">
+                <i class="bi bi-egg-fried me-2"></i>Head Chef
+            </span>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+                <i class="bi bi-list text-white fs-4"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+
+            <!-- Desktop Sidebar -->
+            <nav class="col-lg-2 d-none d-lg-block sidebar">
+                <div class="brand">
+                    <h5><i class="bi bi-egg-fried me-2"></i>Head Chef</h5>
+                    <small>Kampung Burger</small>
+                </div>
+
+                <div class="user-badge mt-3">
+                    <div class="name">@User.Identity?.Name</div>
+                    <div class="role">Head Chef</div>
+                </div>
+
+                <div class="nav-section-label mt-3">Menu Utama</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a asp-controller="HeadChef" asp-action="Index"
+                           class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">
+                            <i class="bi bi-house me-2"></i> Dasbor
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-label mt-2">Kelola Menu</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a asp-controller="HeadChef" asp-action="Produk"
+                           class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() is "Produk" or "TambahProduk" or "EditProduk" ? "active" : "")">
+                            <i class="bi bi-box me-2"></i> Racik Menu
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="px-3 mt-auto pb-4">
+                    <a asp-controller="Login" asp-action="Keluar" class="btn-logout">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>Keluar</span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Mobile Offcanvas -->
+            <div class="offcanvas offcanvas-start sidebar" tabindex="-1" id="sidebarMenu" style="width: 260px;">
+                <div class="offcanvas-header border-bottom border-secondary">
+                    <h6 class="text-white mb-0"><i class="bi bi-egg-fried me-2"></i>Head Chef</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+                </div>
+                <div class="offcanvas-body p-0">
+                    <div class="nav-section-label mt-3">Menu Utama</div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item"><a asp-controller="HeadChef" asp-action="Index" class="nav-link"><i class="bi bi-house me-2"></i> Dasbor</a></li>
+                    </ul>
+                    <div class="nav-section-label mt-2">Kelola Menu</div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item"><a asp-controller="HeadChef" asp-action="Produk" class="nav-link"><i class="bi bi-box me-2"></i> Racik Menu</a></li>
+                    </ul>
+                    <div class="px-3 mt-4">
+                        <a asp-controller="Login" asp-action="Keluar" class="btn-logout">
+                            <i class="bi bi-box-arrow-left"></i><span>Keluar</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <main class="col-lg-10 main-content">
+                <div class="page-header">
+                    <h1>@ViewData["Title"]</h1>
+                </div>
+                <div class="content-wrapper">
+                    @RenderBody()
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

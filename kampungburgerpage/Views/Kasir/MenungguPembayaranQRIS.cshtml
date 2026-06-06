@@ -1,0 +1,85 @@
+@{
+    ViewData["Title"] = "Menunggu Pembayaran QRIS";
+    Layout = "~/Views/Shared/_LayoutKasir.cshtml";
+}
+
+<div class="container py-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0 fw-bold">Pembayaran QRIS (Midtrans)</h5>
+                </div>
+                <div class="card-body p-5">
+                    <div id="snap-container" class="mb-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Menyiapkan QR Code...</p>
+                    </div>
+
+                    <div id="payment-status" class="alert alert-info border-0 rounded-3 mb-4">
+                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                        <span>Menunggu pelanggan melakukan scan dan bayar...</span>
+                    </div>
+
+                    <div class="text-muted small">
+                        Halaman ini akan otomatis berpindah saat pembayaran terdeteksi sukses.
+                    </div>
+
+                    <a asp-action="ScanQR" class="btn btn-outline-secondary mt-4">
+                        <i class="bi bi-x-circle me-2"></i>Batalkan / Kembali
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="@ViewBag.ClientKey"></script>
+<script>
+    var snapToken = "@ViewBag.SnapToken";
+    var transaksiId = @ViewBag.TransaksiId;
+
+    window.onload = function() {
+        // Tampilkan Snap di dalam container
+        window.snap.embed(snapToken, {
+            embedId: 'snap-container',
+            onSuccess: function(result) {
+                console.log('success');
+            },
+            onPending: function(result) {
+                console.log('pending');
+            },
+            onError: function(result) {
+                console.log('error');
+            },
+            onClose: function() {
+                console.log('customer closed the popup without finishing the payment');
+            }
+        });
+
+        // Polling status transaksi di database
+        var checkInterval = setInterval(function() {
+            fetch('/Kasir/CekStatusTransaksi?transaksiId=' + transaksiId)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'Lunas') {
+                        clearInterval(checkInterval);
+                        
+                        // Update UI
+                        var statusDiv = document.getElementById('payment-status');
+                        statusDiv.classList.remove('alert-info');
+                        statusDiv.classList.add('alert-success');
+                        statusDiv.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i> Pembayaran Berhasil! Mengalihkan ke struk...';
+                        
+                        // Redirect ke Cetak Struk setelah 1.5 detik
+                        setTimeout(function() {
+                            window.location.href = '/Kasir/CetakStruk?transaksiId=' + transaksiId;
+                        }, 1500);
+                    }
+                })
+                .catch(error => console.error('Error checking payment status:', error));
+        }, 2000); // Cek setiap 2 detik
+    };
+</script>

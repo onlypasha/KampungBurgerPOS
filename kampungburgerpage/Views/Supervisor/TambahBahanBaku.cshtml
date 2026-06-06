@@ -1,0 +1,74 @@
+@model kampungburgerpage.Models.BahanBaku
+@{
+    ViewData["Title"] = "Tambah Bahan Baku";
+    Layout = "~/Views/Shared/_LayoutSupervisor.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-xl-5">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header border-0 rounded-top-4 py-3" style="background:linear-gradient(135deg,#2e4b8f,#3a5ab5);">
+                <h5 class="mb-0 text-white fw-semibold"><i class="bi bi-plus-circle me-2"></i>Tambah Bahan Baku</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="TambahBahanBaku" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3" style="font-size:0.85rem;"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="NamaBahan" class="form-label fw-semibold" style="font-size:0.9rem;"></label>
+                        <input asp-for="NamaBahan" class="form-control rounded-3" placeholder="Contoh: Daging Sapi, Roti Burger" />
+                        <span asp-validation-for="NamaBahan" class="text-danger" style="font-size:0.8rem;"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Kategori" class="form-label fw-semibold" style="font-size:0.9rem;"></label>
+                        <select asp-for="Kategori" class="form-select rounded-3">
+                            <option value="">-- Pilih Kategori --</option>
+                            <option value="Protein">Protein (Daging, Ayam, dll)</option>
+                            <option value="Sayuran">Sayuran & Topping</option>
+                            <option value="Roti & Bahan Kering">Roti & Bahan Kering</option>
+                            <option value="Bumbu & Saus">Bumbu & Saus</option>
+                            <option value="Minuman">Minuman & Bahan Minuman</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Satuan" class="form-label fw-semibold" style="font-size:0.9rem;"></label>
+                        <select asp-for="Satuan" class="form-select rounded-3">
+                            <option value="">-- Pilih Satuan --</option>
+                            <option value="Kg">Kg (Kilogram)</option>
+                            <option value="Gram">Gram</option>
+                            <option value="Liter">Liter</option>
+                            <option value="mL">mL (Mililiter)</option>
+                            <option value="Pcs">Pcs (Satuan)</option>
+                            <option value="Pack">Pack / Bungkus</option>
+                            <option value="Dus">Dus / Karton</option>
+                            <option value="Botol">Botol</option>
+                        </select>
+                        <span asp-validation-for="Satuan" class="text-danger" style="font-size:0.8rem;"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <label asp-for="StokSaatIni" class="form-label fw-semibold" style="font-size:0.9rem;"></label>
+                            <input asp-for="StokSaatIni" type="number" min="0" class="form-control rounded-3" />
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="StokMinimum" class="form-label fw-semibold" style="font-size:0.9rem;"></label>
+                            <input asp-for="StokMinimum" type="number" min="1" class="form-control rounded-3" />
+                            <small class="text-muted" style="font-size:0.77rem;">Batas peringatan menipis</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary fw-semibold rounded-3 px-4">
+                            <i class="bi bi-check-circle me-1"></i> Simpan
+                        </button>
+                        <a asp-action="BahanBaku" class="btn btn-outline-secondary rounded-3 px-4">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

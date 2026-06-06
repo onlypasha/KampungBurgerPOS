@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Area Anggota</title>
+
+    <!-- Favicons -->
+    <link href="~/img/kampungburgerlogo.png" rel="icon">
+
+    <!-- Fonts (sama dengan main layout) -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/vendor/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --sidebar-bg: #1e2530;
+            --sidebar-hover: #2a3441;
+            --accent: #f59e0b; /* Warna kuning/oranye khas Kampung Burger */
+            --text-muted: #8a929a;
+        }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #f4f6f9;
+        }
+        .sidebar {
+            background: var(--sidebar-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar .brand {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar .brand h5 {
+            font-weight: 600;
+            color: #fff;
+            margin: 0;
+            font-size: 1rem;
+        }
+        .sidebar .brand small {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+        .sidebar .user-info {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar .user-info .avatar {
+            width: 45px;
+            height: 45px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: #fff;
+            font-weight: 600;
+        }
+        .sidebar .user-info .name {
+            color: #fff;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .sidebar .user-info .role {
+            color: var(--accent);
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .sidebar .nav-link {
+            color: #c5cdd5;
+            padding: 0.65rem 1rem;
+            font-size: 0.875rem;
+            border-radius: 6px;
+            margin: 2px 8px;
+            transition: background 0.15s;
+        }
+        .sidebar .nav-link:hover {
+            background: var(--sidebar-hover);
+            color: #fff;
+        }
+        .sidebar .nav-link.active {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 500;
+        }
+        .sidebar .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+        .main-content {
+            background: #f4f6f9;
+        }
+        .page-header {
+            background: #fff;
+            border-bottom: 1px solid #e5e8eb;
+            padding: 1rem 1.5rem;
+        }
+        .page-header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1e2530;
+            margin: 0;
+        }
+        .content-wrapper {
+            padding: 1.5rem;
+        }
+        .btn-logout {
+            background: rgba(192, 57, 43, 0.1);
+            border: 1px solid rgba(192, 57, 43, 0.3);
+            color: #e74c3c;
+            font-size: 0.85rem;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .btn-logout:hover {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(192, 57, 43, 0.4);
+            transform: translateY(-1px);
+        }
+        .btn-logout i {
+            font-size: 1rem;
+        }
+        .mobile-header {
+            background: var(--sidebar-bg);
+        }
+        .nav-section-title {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.75rem 1rem 0.25rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Header -->
+    <nav class="navbar mobile-header sticky-top d-lg-none">
+        <div class="container-fluid">
+            <span class="navbar-brand text-white fw-semibold mb-0">
+                <i class="bi bi-person-badge me-2"></i>Area Anggota
+            </span>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+                <i class="bi bi-list text-white fs-4"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+
+            <!-- Desktop Sidebar -->
+            <nav class="col-lg-2 d-none d-lg-block sidebar">
+                <div class="brand">
+                    <h5>Kampung Burger</h5>
+                    <small>Area Anggota</small>
+                </div>
+
+                <div class="user-info d-flex align-items-center gap-2">
+                    <div class="avatar">
+                        @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "A")
+                    </div>
+                    <div>
+                        <div class="name">@User.Identity?.Name</div>
+                        <div class="role"><i class="bi bi-star-fill me-1"></i>Anggota</div>
+                    </div>
+                </div>
+
+                <div class="nav-section-title mt-2">Menu</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a asp-controller="Dashboard" asp-action="Member"
+                           class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Member" ? "active" : "")">
+                            <i class="bi bi-grid me-2"></i> Dasbor
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-controller="Dashboard" asp-action="PilihMeja"
+                           class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "PilihMeja" ? "active" : "")">
+                            <i class="bi bi-cart me-2"></i> Pesan Makanan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-controller="Menu" asp-action="Index"
+                           class="nav-link" target="_blank">
+                            <i class="bi bi-grid-3x3-gap me-2"></i> Lihat Menu
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-controller="Dashboard" asp-action="RiwayatPesanan"
+                           class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "RiwayatPesanan" ? "active" : "")">
+                            <i class="bi bi-clock-history me-2"></i> Riwayat Pesanan
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="px-3 mt-auto pb-4">
+                    <a asp-controller="Login" asp-action="Keluar" class="btn-logout">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>Keluar</span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Mobile Offcanvas -->
+            <div class="offcanvas offcanvas-start sidebar" tabindex="-1" id="sidebarMenu" style="width: 260px;">
+                <div class="offcanvas-header border-bottom border-secondary">
+                    <h6 class="text-white mb-0">Menu</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+                </div>
+                <div class="offcanvas-body p-0">
+                    <div class="user-info d-flex align-items-center gap-2">
+                        <div class="avatar">
+                            @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "A")
+                        </div>
+                        <div>
+                            <div class="name">@User.Identity?.Name</div>
+                            <div class="role"><i class="bi bi-star-fill me-1"></i>Anggota</div>
+                        </div>
+                    </div>
+                    <ul class="nav flex-column mt-2">
+                        <li class="nav-item">
+                            <a asp-controller="Dashboard" asp-action="Member" class="nav-link">
+                                <i class="bi bi-grid me-2"></i> Dasbor
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Dashboard" asp-action="PilihMeja" class="nav-link">
+                                <i class="bi bi-cart me-2"></i> Pesan Makanan
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Menu" asp-action="Index" class="nav-link" target="_blank">
+                                <i class="bi bi-grid-3x3-gap me-2"></i> Lihat Menu
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Dashboard" asp-action="RiwayatPesanan" class="nav-link">
+                                <i class="bi bi-clock-history me-2"></i> Riwayat Pesanan
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="px-3 mt-4">
+                        <a asp-controller="Login" asp-action="Keluar" class="btn-logout">
+                            <i class="bi bi-box-arrow-left"></i>
+                            <span>Keluar</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <main class="col-lg-10 main-content">
+                <div class="page-header">
+                    <h1>@ViewData["Title"]</h1>
+                </div>
+                <div class="content-wrapper">
+                    @RenderBody()
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

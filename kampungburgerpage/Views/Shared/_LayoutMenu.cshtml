@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>@ViewData["Title"] - Kampung Burger</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Vendor CSS -->
+    <link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #ff9f1c; /* Vibrant Orange */
+            --secondary-color: #2ec4b6; /* Teal accent */
+            --main-bg: #fdfdfd; /* Light BG */
+            --text-color: #212529;
+            --header-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--main-bg);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-header {
+            background: var(--header-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+        }
+
+        .logo-text {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .btn-home {
+            background: #f1f3f5;
+            color: var(--text-color);
+            border-radius: 50px;
+            padding: 0.5rem 1.2rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .btn-home:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .menu-footer {
+            margin-top: auto; /* Push to bottom */
+            padding: 2rem 0;
+            background: #212529; /* Keep dark for contrast */
+            text-align: center;
+            font-size: 0.8rem;
+            color: #adb5bd;
+        }
+
+        .btn-cancel {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 0.5rem 1.2rem;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-cancel:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Simplified Header -->
+    <header class="menu-header">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="/" class="logo-text">
+                <i class="bi bi-burger"></i> KAMPUNG BURGER
+            </a>
+            <div class="d-flex gap-2 align-items-center">
+               @if (Context.Session.GetString("MejaId") != null)
+               {
+                   <span class="badge bg-light text-dark border me-2">
+                       <i class="bi bi-person me-1"></i>@Context.Session.GetString("NamaTamu") - Meja #@Context.Session.GetInt32("MejaId")
+                   </span>
+                   <form asp-controller="Tamu" asp-action="Keluar" method="post" class="d-inline m-0" onsubmit="confirmSubmit(event, this, 'Yakin ingin membatalkan pesanan? Meja akan dikosongkan.');">
+                       <button type="submit" class="btn-cancel">
+                           <i class="bi bi-x-circle me-1"></i> Batalkan
+                       </button>
+                   </form>
+               }
+               <a href="/" class="btn-home">
+                    <i class="bi bi-house-fill me-1"></i> Beranda
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <footer class="menu-footer">
+        <div class="container">
+            <p class="mb-0">&copy; @DateTime.Now.Year Kampung Burger. Seluruh Hak Dilindungi.</p>
+        </div>
+    </footer>
+
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

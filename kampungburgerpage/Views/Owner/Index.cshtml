@@ -1,0 +1,119 @@
+@{
+    ViewData["Title"] = "Dasbor Pemilik";
+    Layout = "~/Views/Shared/_LayoutOwner.cshtml";
+}
+
+<style>
+    .stat-card {
+        background: #fff; border-radius: 14px; padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+    .stat-card .label { font-size: 0.8rem; color: #888; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-card .value { font-size: 1.8rem; font-weight: 700; color: #2c2416; margin-top: 0.25rem; }
+    .card-orange { border-left: 4px solid #e67e22; }
+    .card-blue   { border-left: 4px solid #3498db; }
+    .card-green  { border-left: 4px solid #27ae60; }
+    .card-red    { border-left: 4px solid #e74c3c; }
+    .section-card { background: #fff; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .badge-menipis { background:#fdecea; color:#e74c3c; font-weight:500; border-radius:6px; padding:3px 8px; font-size:0.78rem; }
+    .stok-row td { vertical-align: middle; padding: 0.65rem 0.75rem; }
+    .stok-row:last-child td { border-bottom: none; }
+    .info-banner {
+        background: linear-gradient(135deg, #fdf6ef, #fde8c8);
+        border: 1px solid #f0c78a; border-radius: 12px;
+        padding: 0.75rem 1.25rem; font-size: 0.85rem; color: #7d5a1e; margin-bottom: 1rem;
+    }
+</style>
+
+<div class="info-banner d-flex align-items-center gap-2 mb-3">
+    <i class="bi bi-eye fs-5"></i>
+    <span>Anda masuk sebagai <strong>Pemilik</strong>. Gunakan menu <em>Pantau Operasional</em> di sidebar untuk memantau aktivitas kasir dan supervisor.</span>
+</div>
+
+<!-- Statistik Ringkasan -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card card-orange">
+            <div class="label">Penjualan Hari Ini</div>
+            <div class="value">Rp @String.Format("{0:N0}", ViewBag.PenjualanHariIni)</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card card-blue">
+            <div class="label">Penjualan Bulan Ini</div>
+            <div class="value">Rp @String.Format("{0:N0}", ViewBag.PenjualanBulanIni)</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card card-green">
+            <div class="label">Transaksi Hari Ini</div>
+            <div class="value">@ViewBag.TransaksiHariIni</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card card-red">
+            <div class="label">Bahan Baku Menipis</div>
+            <div class="value">@ViewBag.JumlahBahanMenipis</div>
+        </div>
+    </div>
+</div>
+
+<!-- Bahan Baku Menipis (Informasi saja) -->
+<div class="section-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 fw-bold" style="color:#2c2416;">
+            <i class="bi bi-exclamation-circle text-danger me-2"></i>Bahan Baku Menipis
+        </h6>
+        <div class="d-flex gap-2">
+            <a asp-controller="Owner" asp-action="ExportStatusStok" class="btn btn-sm btn-success rounded-pill" style="font-size:0.8rem;">
+                <i class="bi bi-file-earmark-excel me-1"></i>Ekspor Status Stok
+            </a>
+            <a asp-controller="Owner" asp-action="LihatSupervisor" class="btn btn-sm btn-outline-warning rounded-pill" style="font-size:0.8rem;">
+                <i class="bi bi-eye me-1"></i>Lihat Detail di Supervisor
+            </a>
+        </div>
+    </div>
+    @{
+        var bahanMenipis = ViewBag.BahanMenipis as List<kampungburgerpage.Models.BahanBaku>;
+    }
+    @if (bahanMenipis == null || !bahanMenipis.Any())
+    {
+        <div class="text-center py-4">
+            <i class="bi bi-check-circle text-success fs-2"></i>
+            <p class="text-muted mt-2 mb-0">Semua stok bahan baku aman!</p>
+        </div>
+    }
+    else
+    {
+        <table class="table table-borderless mb-0">
+            <thead>
+                <tr style="font-size:0.8rem; color:#888; border-bottom:1px solid #f0e8df;">
+                    <th>Nama Bahan</th>
+                    <th>Kategori</th>
+                    <th class="text-center">Stok</th>
+                    <th class="text-center">Minimum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in bahanMenipis)
+                {
+                    <tr class="stok-row">
+                        <td>
+                            <strong>@b.NamaBahan</strong>
+                            <span class="badge-menipis ms-2">Menipis</span>
+                        </td>
+                        <td><span class="text-muted" style="font-size:0.85rem;">@(b.Kategori ?? "-")</span></td>
+                        <td class="text-center"><strong class="text-danger">@b.StokSaatIni</strong> @b.Satuan</td>
+                        <td class="text-center text-muted">@b.StokMinimum @b.Satuan</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="mt-2 pt-2 border-top" style="font-size:0.8rem; color:#888;">
+            <i class="bi bi-info-circle me-1"></i>
+            Hubungi Supervisor untuk melakukan restock bahan baku.
+        </div>
+    }
+</div>

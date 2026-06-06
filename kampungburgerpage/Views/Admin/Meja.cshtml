@@ -1,0 +1,135 @@
+@model IEnumerable<kampungburgerpage.Models.Meja>
+@{
+    ViewData["Title"] = "Kelola Meja";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <span class="text-muted">Total: @Model.Count() meja</span>
+    </div>
+    <button class="btn btn-dark btn-sm" data-bs-toggle="modal" data-bs-target="#tambahMejaModal">
+        <i class="bi bi-plus me-1"></i> Tambah Meja
+    </button>
+</div>
+
+<!-- Status Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 bg-success bg-opacity-10">
+            <div class="card-body py-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-check-circle text-success fs-4 me-3"></i>
+                    <div>
+                        <small class="text-muted">Tersedia</small>
+                        <h4 class="mb-0 fw-semibold">@Model.Count(m => !m.isTerisi)</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 bg-warning bg-opacity-10">
+            <div class="card-body py-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-person-fill text-warning fs-4 me-3"></i>
+                    <div>
+                        <small class="text-muted">Terpakai</small>
+                        <h4 class="mb-0 fw-semibold">@Model.Count(m => m.isTerisi)</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daftar Meja -->
+<div class="row g-3">
+    @foreach (var meja in Model)
+    {
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="card border-0 shadow-sm h-100 @(meja.isTerisi ? "border-start border-warning border-3" : "")">
+                <div class="card-body text-center py-4">
+                    <div class="mb-2">
+                        @if (meja.isTerisi)
+                        {
+                            <span class="badge bg-warning text-dark">Terpakai</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Tersedia</span>
+                        }
+                    </div>
+                    <h3 class="fw-bold mb-3">@meja.NomorMeja</h3>
+                    
+                    <div class="d-flex gap-2 justify-content-center">
+                        @if (meja.isTerisi)
+                        {
+                            <form asp-action="ToggleStatusMeja" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@meja.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-success" title="Kosongkan Meja">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="ToggleStatusMeja" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@meja.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-warning" title="Set sebagai Terpakai">
+                                    <i class="bi bi-person-plus me-1"></i> Isi
+                                </button>
+                            </form>
+                        }
+                        <a asp-action="HapusMeja" asp-route-id="@meja.Id" 
+                           class="btn btn-sm btn-outline-danger"
+                           onclick="confirmLink(event, this, 'Hapus meja @meja.NomorMeja?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-inbox fs-1"></i>
+        <p class="mt-2">Belum ada meja. Klik tombol "Tambah Meja" untuk menambahkan.</p>
+    </div>
+}
+
+<!-- Modal Tambah Meja -->
+<div class="modal fade" id="tambahMejaModal" tabindex="-1">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h6 class="modal-title fw-semibold">Tambah Meja Baru</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="TambahMeja" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Nomor Meja</label>
+                        <input type="text" name="nomorMeja" class="form-control" placeholder="Contoh: M01" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-sm btn-dark">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 10px;
+        transition: transform 0.15s;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+</style>

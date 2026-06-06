@@ -1,0 +1,114 @@
+@{
+    ViewData["Title"] = "Pembayaran QR";
+    Layout = "~/Views/Shared/_LayoutMenu.cshtml";
+}
+
+<div class="container py-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0 fw-bold">Pindai Kode QR ini di Kasir</h5>
+                </div>
+                <div class="card-body p-5">
+                    
+                    <!-- QR Code Container -->
+                    <div id="qrcode" class="d-flex justify-content-center mb-4"></div>
+                    
+                    <!-- Hidden: hanya kode 8 karakter untuk QR (agar tidak terlalu panjang) -->
+                    <input type="hidden" id="qrCode" value="@(ViewBag.SessionId != null ? ((string)ViewBag.SessionId).Substring(0, 8).ToUpper() : "")" />
+
+                    <!-- Tampilkan kode sebagai teks untuk input manual -->
+                    <p class="fw-bold fs-4 font-monospace text-primary mb-2" style="letter-spacing: 4px;">
+                        @(ViewBag.SessionId != null ? ((string)ViewBag.SessionId).Substring(0, 8).ToUpper() : "")
+                    </p>
+                    <p class="text-muted mb-4">
+                        Tunjukkan Kode QR ini kepada kasir untuk melakukan pembayaran.
+                    </p>
+
+                    <div id="payment-status" class="alert alert-info border-0 rounded-3 mb-4">
+                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                        <span id="status-text">Menunggu pembayaran di kasir...</span>
+                    </div>
+
+                    <div class="alert alert-warning border-0 rounded-3 mb-4">
+                        <small class="fw-bold text-dark text-uppercase d-block mb-1">Total Yang Harus Dibayar</small>
+                        <h3 class="mb-0 fw-bold text-dark">Rp @(ViewBag.Total?.ToString("N0") ?? "0")</h3>
+                    </div>
+
+                    <!-- Detail pesanan sebagai teks yang bisa dibaca -->
+                    @if (ViewBag.ReceiptData != null)
+                    {
+                        <div class="text-start bg-light rounded-3 p-3 mb-4" style="font-size: 0.85em;">
+                            <pre class="mb-0" style="white-space: pre-wrap; font-family: monospace; font-size: 0.9em;">@ViewBag.ReceiptData</pre>
+                        </div>
+                    }
+
+                    <div class="d-flex gap-2">
+                        <a asp-controller="Menu" asp-action="Index" class="btn btn-outline-primary flex-grow-1">
+                            <i class="bi bi-arrow-left me-1"></i> Kembali
+                        </a>
+                        <a id="btn-selesai" asp-controller="Keranjang" asp-action="Selesai" class="btn btn-success flex-grow-1 disabled">
+                            <i class="bi bi-check-circle me-1"></i> Selesai
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QR Code Library (QRCode.js) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var qrCodeElement = document.getElementById("qrCode");
+        var qrcodeContainer = document.getElementById("qrcode");
+        
+        if (!qrCodeElement || !qrcodeContainer) return;
+
+        // Hanya encode kode 8 karakter (bukan seluruh struk) agar QR selalu berhasil di-render
+        var qrValue = qrCodeElement.value;
+
+        if (!qrValue || qrValue.trim() === '') return;
+        
+        function renderQR() {
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(qrcodeContainer, {
+                    text: qrValue,
+                    width: 200,
+                    height: 200,
+                    colorDark : "#000000",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+            } else {
+                // Jika library belum termuat, tunggu sebentar dan coba lagi
+                setTimeout(renderQR, 500);
+            }
+        }
+
+        renderQR();
+
+        // Polling status pembayaran
+        var checkInterval = setInterval(function() {
+            fetch('/Keranjang/CheckPaymentStatus')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.isPaid) {
+                        clearInterval(checkInterval);
+                        var statusDiv = document.getElementById('payment-status');
+                        if (statusDiv) {
+                            statusDiv.classList.remove('alert-info');
+                            statusDiv.classList.add('alert-success');
+                            statusDiv.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i> Pembayaran Berhasil! Silahkan klik Selesai.';
+                        }
+                        var btnSelesai = document.getElementById('btn-selesai');
+                        if (btnSelesai) btnSelesai.classList.remove('disabled');
+                    }
+                })
+                .catch(error => console.error('Error checking payment status:', error));
+        }, 3000);
+    });
+</script>

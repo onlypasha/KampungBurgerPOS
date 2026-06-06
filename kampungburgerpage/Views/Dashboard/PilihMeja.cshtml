@@ -1,0 +1,90 @@
+@model IEnumerable<kampungburgerpage.Models.Meja>
+
+@{
+    ViewData["Title"] = "Pilih Meja";
+    Layout = "~/Views/Shared/_LayoutMember.cshtml";
+}
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+                    <i class="bi bi-grid-3x2-gap display-5 text-primary"></i>
+                </div>
+            </div>
+            <div class="col">
+                <h4 class="fw-bold mb-1">Pilih Meja, @ViewBag.NamaMember!</h4>
+                <p class="text-muted mb-0">Pilih meja yang tersedia untuk mulai memesan makanan.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (TempData["WarningMessage"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show rounded-3" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>@TempData["WarningMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<form method="post" asp-controller="Dashboard" asp-action="MasukMember">
+    <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+        @if (!Model.Any())
+        {
+            <div class="col-12">
+                <div class="alert alert-warning border-0 rounded-3 text-center">
+                    <i class="bi bi-emoji-frown fs-1 d-block mb-2"></i>
+                    Mohon maaf, semua meja sedang penuh. Silakan coba beberapa saat lagi.
+                </div>
+            </div>
+        }
+        else
+        {
+            @foreach (var meja in Model)
+            {
+                <div class="col">
+                    <label class="w-100" style="cursor: pointer;">
+                        <input type="radio" name="mejaId" value="@meja.Id" class="d-none peer" required>
+                        <div class="card border-2 h-100 text-center shadow-sm rounded-3 meja-card" 
+                             style="transition: all 0.2s ease;">
+                            <div class="card-body py-4">
+                                <i class="bi bi-grid-1x2 fs-2 text-primary mb-2 d-block"></i>
+                                <h4 class="card-title fw-bold text-primary mb-1">@meja.NomorMeja</h4>
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3">
+                                    <i class="bi bi-check-circle me-1"></i>Tersedia
+                                </span>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            }
+        }
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="text-center">
+            <button type="submit" class="btn btn-warning btn-lg px-5 rounded-3 fw-bold text-dark shadow">
+                <i class="bi bi-arrow-right-circle me-2"></i>Lanjut ke Menu
+            </button>
+        </div>
+    }
+</form>
+
+<style>
+    .meja-card {
+        cursor: pointer;
+    }
+    .meja-card:hover {
+        transform: translateY(-3px);
+        border-color: #f59e0b !important;
+        box-shadow: 0 8px 25px rgba(245, 158, 11, 0.15) !important;
+    }
+    input[type="radio"]:checked + .meja-card {
+        background-color: #fff8e1;
+        border-color: #f59e0b !important;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25) !important;
+    }
+</style>

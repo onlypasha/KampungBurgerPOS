@@ -1,0 +1,229 @@
+@{
+    ViewData["Title"] = "Beranda";
+}
+<!-- Page Title -->
+<section id="hero" class="hero section light-background">
+...
+
+    <div class="container">
+        <div class="row gy-4 justify-content-center justify-content-lg-between">
+            <div class="col-lg-5 order-2 order-lg-1 d-flex flex-column justify-content-center">
+                <h1 data-aos="fade-up">Burger Kampung No. 1<br>Se Indonesia!</h1>
+                <p data-aos="fade-up" data-aos-delay="100">Daging Sapi Premium! 100% HALAL</p>
+                <div class="d-flex" data-aos="fade-up" data-aos-delay="200">
+                    <button type="button" class="btn btn-warning btn-lg px-5 py-3 rounded-pill fw-bold shadow-lg zoom-effect"
+                            data-bs-toggle="modal" data-bs-target="#accessModal">
+                        MULAI PESAN SEKARANG ➔
+                    </button>
+                    <a href="https://youtu.be/exXvhsrA-vk?si=bYEWvxDaUymMaMrn" class="glightbox btn-watch-video d-flex align-items-center"><i class="bi bi-play-circle"></i><span>Lihat Video</span></a>
+                </div>
+            </div>
+            <div class="col-lg-5 order-1 order-lg-2 hero-img" data-aos="zoom-out">
+                <img src="@Url.Content("~/img/menu/hook.png")" class="img-fluid animated" alt="">
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="accessModal" tabindex="-1" aria-labelledby="accessModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 shadow overflow-hidden">
+
+                <div class="modal-header border-0 pb-0 justify-content-center position-relative">
+                    <h3 class="modal-title fw-bold mt-2" id="accessModalLabel">Halo! Yuk mulai ...</h3>
+                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-5">
+                    <div class="row g-4">
+
+                        <div class="col-md-6 border-end border-light-subtle">
+                            <div class="text-center p-3 hover-card h-100 d-flex flex-column justify-content-center">
+                                <h4 class="fw-bold mb-3">Member</h4>
+                                <p class="text-muted small mb-4">Masuk untuk mendapatkan poin, diskon khusus</p>
+
+                                <button class="btn btn-primary w-100 rounded-pill py-2" data-bs-target="#loginMemberModal" data-bs-toggle="modal">
+                                    Masuk Member
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="text-center p-3 hover-card h-100 d-flex flex-column justify-content-center">
+                                <h4 class="fw-bold mb-3">Tamu (BUkan Member)</h4>
+                                <p class="text-muted small mb-4">Pesan langsung tanpa ribet. Cukup pilih meja dan makan!</p>
+
+                                <a asp-controller="Tamu" asp-action="PilihMeja" class="btn btn-outline-warning w-100 rounded-pill py-2 fw-bold">
+                                    Pesan Sebagai Tamu
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="loginMemberModal" aria-hidden="true" aria-labelledby="loginMemberModalLabel" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 shadow">
+
+                <div class="modal-header border-0">
+                    <h1 class="modal-title fs-5 fw-bold" id="loginMemberModalLabel">Masuk Member</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    @if (TempData["LoginError"] != null)
+                    {
+                        <div class="alert alert-danger py-2 text-center small">
+                            <i class="bi bi-exclamation-circle me-1"></i>@TempData["LoginError"]
+                        </div>
+                    }
+                    else if (TempData["RegisterSuccess"] != null)
+                    {
+                        <div class="alert alert-success py-2 text-center small">
+                            <i class="bi bi-check-circle me-1"></i>@TempData["RegisterSuccess"]
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning py-2 text-center small">
+                            Pastikan Anda sudah memiliki akun Member.
+                        </div>
+                    }
+
+                    <form method="post" asp-controller="Login" asp-action="Masuk">
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Query["ReturnUrl"]" />
+
+                        <div class="form-floating mb-3">
+                            <input type="text" name="username" class="form-control" id="floatingInput" placeholder="Username" required>
+                            <label for="floatingInput">Nama Member</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="password" name="password" class="form-control" id="floatingPassword" placeholder="Password" required>
+                            <label for="floatingPassword">Sandi Member</label>
+                        </div>
+
+                        <button class="btn btn-primary w-100 py-2 rounded-3 fw-bold" type="submit">Masuk Sekarang</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <span class="text-muted">Belum jadi member?</span>
+
+                        <button class="btn btn-link text-decoration-none fw-bold"
+                                data-bs-target="#registerMemberModal"
+                                data-bs-toggle="modal">
+                            Daftar Member
+                        </button>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 justify-content-center">
+                    <button class="btn btn-link text-decoration-none text-muted" data-bs-target="#accessModal" data-bs-toggle="modal">
+                        ← Kembali ke Pilihan
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="registerMemberModal" aria-hidden="true" aria-labelledby="registerMemberModalLabel" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 shadow">
+
+                <div class="modal-header border-0">
+                    <h1 class="modal-title fs-5 fw-bold" id="registerMemberModalLabel">Daftar Member Baru</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    @if (TempData["RegisterError"] != null)
+                    {
+                        <div class="alert alert-danger py-2 text-center small">
+                            <i class="bi bi-exclamation-circle me-1"></i>@TempData["RegisterError"]
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-center text-muted small mb-4">
+                            Dapatkan poin dan promo menarik dengan menjadi member!
+                        </p>
+                    }
+
+                    <form method="post" asp-controller="Login" asp-action="Register">
+
+                        <div class="form-floating mb-3">
+                            <input type="text" name="nama" class="form-control" id="regNama" placeholder="Nama Username" required>
+                            <label for="regNama">Nama</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" name="telepon" class="form-control" id="regTelp" placeholder="08xxx" required>
+                            <label for="regTelp">HP</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="password" name="password" class="form-control" id="regPass" placeholder="Password" required>
+                            <label for="regPass">Buat Sandi</label>
+                        </div>
+
+                        <button class="btn btn-warning w-100 py-2 rounded-3 fw-bold" type="submit">Daftar Sekarang</button>
+
+                    </form>
+                </div>
+
+                <div class="modal-footer border-0 justify-content-center">
+                    <span class="text-muted small">Sudah punya akun?</span>
+                    <button class="btn btn-link text-decoration-none fw-bold" data-bs-target="#loginMemberModal" data-bs-toggle="modal">
+                        Masuk di sini
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .zoom-effect {
+            transition: transform 0.2s;
+        }
+
+            .zoom-effect:hover {
+                transform: scale(1.05);
+            }
+
+        .hover-card {
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .hover-card:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-5px);
+        }
+    </style>
+
+</section>
+
+@section Scripts {
+    @if (TempData["OpenLoginModal"] != null || Context.Request.Query.ContainsKey("ReturnUrl"))
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var loginModal = new bootstrap.Modal(document.getElementById('loginMemberModal'));
+                loginModal.show();
+            });
+        </script>
+    }
+    @if (TempData["OpenRegisterModal"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var registerModal = new bootstrap.Modal(document.getElementById('registerMemberModal'));
+                registerModal.show();
+            });
+        </script>
+    }
+}

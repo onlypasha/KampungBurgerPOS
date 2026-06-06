@@ -1,0 +1,142 @@
+@{
+    ViewData["Title"] = "Dasbor Supervisor";
+    Layout = "~/Views/Shared/_LayoutSupervisor.cshtml";
+}
+
+<style>
+    .stat-card {
+        background:#fff; border-radius:14px; padding:1.5rem;
+        box-shadow:0 2px 8px rgba(0,0,0,0.06);
+        transition:transform 0.2s,box-shadow 0.2s;
+    }
+    .stat-card:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.1); }
+    .stat-card .label { font-size:0.8rem; color:#888; font-weight:500; text-transform:uppercase; letter-spacing:0.05em; }
+    .stat-card .value { font-size:1.8rem; font-weight:700; color:#1a2540; margin-top:0.25rem; }
+    .card-blue    { border-left:4px solid #3a5ab5; }
+    .card-indigo  { border-left:4px solid #6c5ce7; }
+    .card-green   { border-left:4px solid #27ae60; }
+    .card-red     { border-left:4px solid #e74c3c; }
+    .section-card { background:#fff; border-radius:14px; padding:1.25rem; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+    .rank-item { display:flex; align-items:center; padding:0.65rem 0; border-bottom:1px solid #edf0f8; }
+    .rank-item:last-child { border-bottom:none; }
+    .rank-num { width:28px;height:28px;border-radius:50%;background:#e8ecf9;color:#3a5ab5;font-weight:700;font-size:0.85rem;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+    .rank-num.top { background:#3a5ab5; color:#fff; }
+    .badge-menipis { background:#fdecea; color:#e74c3c; font-weight:500; border-radius:6px; padding:3px 8px; font-size:0.78rem; }
+    .badge-aman   { background:#eafaf1; color:#27ae60; font-weight:500; border-radius:6px; padding:3px 8px; font-size:0.78rem; }
+</style>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-3">
+        <i class="bi bi-check-circle me-2"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Statistik -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card card-blue">
+            <div class="label">Penjualan Hari Ini</div>
+            <div class="value">Rp @String.Format("{0:N0}", ViewBag.PenjualanHariIni)</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card card-indigo">
+            <div class="label">Penjualan Bulan Ini</div>
+            <div class="value" style="font-size:1.5rem;">Rp @String.Format("{0:N0}", ViewBag.PenjualanBulanIni)</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card card-green">
+            <div class="label">Transaksi Hari Ini</div>
+            <div class="value">@ViewBag.TransaksiHariIni</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card card-red">
+            <div class="label">Bahan Baku Menipis</div>
+            <div class="value">@ViewBag.JumlahBahanMenipis</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Top Produk Terlaris -->
+    <div class="col-lg-6">
+        <div class="section-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0" style="color:#1a2540;">
+                    <i class="bi bi-trophy text-warning me-2"></i>Produk Terlaris Bulan Ini
+                </h6>
+                <a asp-controller="Supervisor" asp-action="LaporanPenjualan"
+                   class="btn btn-sm btn-outline-primary rounded-pill" style="font-size:0.8rem;">Lihat Laporan</a>
+            </div>
+            @{ var topProduk = ViewBag.TopProduk as dynamic; }
+            @if (topProduk == null)
+            {
+                <p class="text-muted text-center py-3">Belum ada data penjualan bulan ini.</p>
+            }
+            else
+            {
+                int rank = 0;
+                foreach (var p in topProduk)
+                {
+                    rank++;
+                    <div class="rank-item">
+                        <div class="rank-num @(rank == 1 ? "top" : "")">@rank</div>
+                        <div class="ms-3 flex-grow-1 fw-semibold" style="font-size:0.9rem;">@p.Nama</div>
+                        <div class="text-end fw-bold" style="color:#3a5ab5;">@p.Total pcs</div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Semua Bahan Baku -->
+    <div class="col-lg-6">
+        <div class="section-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0" style="color:#1a2540;">
+                    <i class="bi bi-box-seam me-2" style="color:#3a5ab5;"></i>Semua Bahan Baku
+                </h6>
+                <a asp-controller="Supervisor" asp-action="BahanBaku"
+                   class="btn btn-sm btn-outline-primary rounded-pill" style="font-size:0.8rem;">Kelola Stok</a>
+            </div>
+            @{ var semuaBahan = ViewBag.SemuaBahan as List<kampungburgerpage.Models.BahanBaku>; }
+            @if (semuaBahan == null || !semuaBahan.Any())
+            {
+                <div class="text-center py-3">
+                    <i class="bi bi-inbox fs-2 text-muted"></i>
+                    <p class="text-muted mt-2 mb-0">Belum ada data bahan baku.</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var b in semuaBahan)
+                {
+                    <div class="rank-item">
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold" style="font-size:0.9rem;">@b.NamaBahan</div>
+                            <div class="text-muted" style="font-size:0.78rem;">@(b.Kategori ?? "-") · @b.Satuan</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            @if (b.StokMenipis)
+                            {
+                                <span class="badge-menipis">@b.StokSaatIni / @b.StokMinimum</span>
+                                <a asp-controller="Supervisor" asp-action="Restok" asp-route-id="@b.Id"
+                                   class="btn btn-sm btn-warning rounded-pill" style="font-size:0.75rem;padding:3px 10px;">
+                                    Stok Ulang
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="badge-aman">@b.StokSaatIni @b.Satuan</span>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

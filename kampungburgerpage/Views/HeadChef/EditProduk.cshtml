@@ -1,0 +1,123 @@
+@model kampungburgerpage.Models.Produk
+
+@{
+    ViewData["Title"] = "Edit Menu";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm rounded-4">
+                <div class="card-header bg-white py-3 border-bottom-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Edit Menu</h5>
+                         <form asp-action="HapusProduk" asp-route-id="@Model.Id" method="post" onsubmit="confirmSubmit(event, this, 'Apakah Anda yakin ingin menghapus menu ini?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash"></i> Hapus Menu
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="EditProduk" enctype="multipart/form-data">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="GambarUrl" />
+
+                        <div class="row">
+                            <div class="col-md-4 text-center mb-4">
+                                <label class="d-block mb-2 fw-bold text-muted">Foto Produk</label>
+                                <div class="position-relative d-inline-block">
+                                    <img id="imgPreview" src="@(string.IsNullOrEmpty(Model.GambarUrl) ? "https://via.placeholder.com/150" : Model.GambarUrl)" 
+                                         class="rounded-3 shadow-sm object-fit-cover" 
+                                         style="width: 100%; max-width: 200px; height: 200px;" 
+                                         alt="Preview" />
+                                    
+                                    <div class="mt-3">
+                                        <label for="fileGambar" class="btn btn-sm btn-light border">
+                                            <i class="bi bi-camera"></i> Ganti Foto
+                                        </label>
+                                        <input type="file" id="fileGambar" name="fileGambar" class="d-none" accept="image/*" onchange="previewImage(event)" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label asp-for="KodeBarang" class="form-label fw-bold">Kode Barang</label>
+                                    <input asp-for="KodeBarang" class="form-control" placeholder="Contoh: BRG001" />
+                                    <span asp-validation-for="KodeBarang" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="NamaProduk" class="form-label fw-bold">Nama Menu</label>
+                                    <input asp-for="NamaProduk" class="form-control" placeholder="Contoh: Burger Spesial" />
+                                    <span asp-validation-for="NamaProduk" class="text-danger small"></span>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="KategoriId" class="form-label fw-bold">Kategori</label>
+                                        <select asp-for="KategoriId" class="form-select" asp-items="@(new SelectList(ViewBag.KategoriId, "Id", "NamaKategori"))">
+                                            <option value="">-- Pilih --</option>
+                                        </select>
+                                        <span asp-validation-for="KategoriId" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="Harga" class="form-label fw-bold">Harga (Rp)</label>
+                                        <input asp-for="Harga" type="number" class="form-control" />
+                                        <span asp-validation-for="Harga" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="Diskon" class="form-label fw-bold">Diskon Umum (%)</label>
+                                        <input asp-for="Diskon" type="number" class="form-control" min="0" max="100" />
+                                        <small class="text-muted">Berlaku untuk semua</small>
+                                        <span asp-validation-for="Diskon" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="DiskonMember" class="form-label fw-bold">Diskon Member (%)</label>
+                                        <input asp-for="DiskonMember" type="number" class="form-control" min="0" max="100" />
+                                        <small class="text-muted">Tambahan khusus member</small>
+                                        <span asp-validation-for="DiskonMember" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Stok" class="form-label fw-bold">Stok</label>
+                                    <input asp-for="Stok" type="number" class="form-control" />
+                                    <span asp-validation-for="Stok" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Deskripsi" class="form-label fw-bold">Deskripsi Menu</label>
+                                    <textarea asp-for="Deskripsi" class="form-control" rows="3" placeholder="Jelaskan isi menu ini... (Opsional)"></textarea>
+                                    <span asp-validation-for="Deskripsi" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Produk" class="btn btn-light px-4">Batal</a>
+                            <button type="submit" class="btn btn-primary px-4 fw-bold">Simpan Perubahan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewImage(event) {
+            var reader = new FileReader();
+            reader.onload = function () {
+                var output = document.getElementById('imgPreview');
+                output.src = reader.result;
+            }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

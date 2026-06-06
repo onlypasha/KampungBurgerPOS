@@ -1,0 +1,99 @@
+@model List<kampungburgerpage.Models.BahanBaku>
+@{
+    ViewData["Title"] = "Stok Bahan Baku";
+    Layout = "~/Views/Shared/_LayoutSupervisor.cshtml";
+}
+
+<style>
+    .badge-menipis { background:#fdecea; color:#e74c3c; font-weight:500; border-radius:6px; padding:3px 10px; font-size:0.78rem; }
+    .badge-aman   { background:#eafaf1; color:#27ae60; font-weight:500; border-radius:6px; padding:3px 10px; font-size:0.78rem; }
+    .table-card { background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow:hidden; }
+    .table thead th { background:#f0f3fb; color:#3a5ab5; font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; border-bottom:2px solid #dde3f0; padding:0.85rem 1rem; }
+    .table tbody td { padding:0.8rem 1rem; vertical-align:middle; border-bottom:1px solid #f0f3fb; }
+    .table tbody tr:last-child td { border-bottom:none; }
+    .table tbody tr:hover { background:#f8f9fe; }
+    .btn-restock { background:#3a5ab5; color:#fff; border:none; border-radius:8px; padding:5px 12px; font-size:0.8rem; font-weight:500; }
+    .btn-restock:hover { background:#2e4b8f; color:#fff; }
+    .btn-edit { background:#f0f0f0; color:#444; border:none; border-radius:8px; padding:5px 12px; font-size:0.8rem; }
+    .btn-edit:hover { background:#e0e0e0; }
+    .stok-val { background:#e8ecf9; color:#1a2540; border-radius:6px; padding:2px 8px; font-size:0.85rem; font-weight:600; }
+    .stok-val.menipis { background:#fdecea; color:#e74c3c; }
+</style>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-3">
+        <i class="bi bi-check-circle me-2"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <span class="text-muted" style="font-size:0.9rem;">Total: <strong>@Model.Count</strong> bahan baku</span>
+        @{ int menipis = Model.Count(b => b.StokMenipis); }
+        @if (menipis > 0)
+        {
+            <span class="badge-menipis ms-2"><i class="bi bi-exclamation-triangle me-1"></i>@menipis menipis</span>
+        }
+    </div>
+    <a asp-controller="Supervisor" asp-action="TambahBahanBaku" class="btn btn-primary rounded-pill px-4" style="font-weight:500;">
+        <i class="bi bi-plus-circle me-1"></i> Tambah Bahan Baku
+    </a>
+</div>
+
+<div class="table-card">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-box-seam fs-1 text-muted"></i>
+            <p class="text-muted mt-2">Belum ada bahan baku. <a asp-controller="Supervisor" asp-action="TambahBahanBaku">Tambah sekarang</a>.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Nama Bahan</th>
+                    <th>Kategori</th>
+                    <th class="text-center">Satuan</th>
+                    <th class="text-center">Stok Saat Ini</th>
+                    <th class="text-center">Stok Minimum</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        <td><strong>@b.NamaBahan</strong></td>
+                        <td><span class="text-muted">@(b.Kategori ?? "-")</span></td>
+                        <td class="text-center">@b.Satuan</td>
+                        <td class="text-center">
+                            <span class="stok-val @(b.StokMenipis ? "menipis" : "")">@b.StokSaatIni</span>
+                        </td>
+                        <td class="text-center text-muted">@b.StokMinimum</td>
+                        <td class="text-center">
+                            @if (b.StokMenipis)
+                            { <span class="badge-menipis"><i class="bi bi-exclamation-triangle me-1"></i>Menipis</span> }
+                            else
+                            { <span class="badge-aman"><i class="bi bi-check-circle me-1"></i>Aman</span> }
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-1">
+                                <a asp-controller="Supervisor" asp-action="Restok" asp-route-id="@b.Id" class="btn-restock">
+                                    <i class="bi bi-arrow-up-circle me-1"></i>Restock
+                                </a>
+                                <a asp-controller="Supervisor" asp-action="EditBahanBaku" asp-route-id="@b.Id" class="btn-edit">
+                                    <i class="bi bi-pencil me-1"></i>Edit
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

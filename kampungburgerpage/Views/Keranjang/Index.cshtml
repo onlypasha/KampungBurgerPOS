@@ -1,0 +1,138 @@
+@model kampungburgerpage.Models.KeranjangViewModel
+
+@{
+    ViewData["Title"] = "Keranjang Belanja";
+    Layout = "~/Views/Shared/_LayoutMenu.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h2 class="fw-bold mb-4">Keranjang Belanja</h2>
+
+            @if (Model.Items.Any())
+            {
+                <div class="card shadow-sm border-0 rounded-4">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4">Menu</th>
+                                        <th class="text-center">Jumlah</th>
+                                        <th class="text-end">Harga</th>
+                                        <th class="text-end pe-4">Total</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        var isMember = (bool)(ViewBag.IsMember ?? false);
+                                        var hasDiskonMember = item.Produk?.DiskonMember > 0;
+                                        var hargaFinal = isMember && hasDiskonMember 
+                                            ? item.Produk!.HargaMember 
+                                            : (item.Produk?.HargaSetelahDiskon ?? 0);
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="d-flex align-items-center">
+                                                    @if (!string.IsNullOrEmpty(item.Produk?.GambarUrl))
+                                                    {
+                                                        <img src="@item.Produk.GambarUrl" class="rounded-3 me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                                    }
+                                                    <div>
+                                                        <h6 class="mb-0 fw-bold">@item.Produk?.NamaProduk</h6>
+                                                        @if (isMember && hasDiskonMember)
+                                                        {
+                                                            <span class="badge bg-success rounded-pill" style="font-size: 0.7em;"><i class="bi bi-star-fill me-1"></i>Member</span>
+                                                        }
+                                                        else if (item.Produk?.Diskon > 0)
+                                                        {
+                                                            <span class="badge bg-danger rounded-pill" style="font-size: 0.7em;">Disc @item.Produk.Diskon.ToString("0")%</span>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="fw-bold border px-3 py-1 rounded">@item.Quantity</span>
+                                            </td>
+                                            <td class="text-end">
+                                                @if (isMember && hasDiskonMember)
+                                                {
+                                                    <div class="d-flex flex-column align-items-end">
+                                                        <span class="text-decoration-line-through text-muted small" style="font-size: 0.8em;">@item.Produk!.HargaSetelahDiskon.ToString("N0")</span>
+                                                        <span class="text-success fw-bold">@item.Produk.HargaMember.ToString("N0")</span>
+                                                    </div>
+                                                }
+                                                else if (item.Produk?.Diskon > 0)
+                                                {
+                                                    <div class="d-flex flex-column align-items-end">
+                                                        <span class="text-decoration-line-through text-muted small" style="font-size: 0.8em;">@item.Produk.Harga.ToString("N0")</span>
+                                                        <span>@item.Produk.HargaSetelahDiskon.ToString("N0")</span>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <span>@((item.Produk?.Harga ?? 0).ToString("N0"))</span>
+                                                }
+                                            </td>
+                                            <td class="text-end pe-4 fw-bold">
+                                                @((hargaFinal * item.Quantity).ToString("N0"))
+                                            </td>
+                                            <td class="text-end">
+                                                <a asp-action="Hapus" asp-route-id="@item.Id" class="btn btn-sm text-danger" onclick="confirmLink(event, this, 'Hapus item ini?')">                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-cart-x fs-1 text-muted mb-3 d-block"></i>
+                    <h4 class="text-muted">Keranjang Anda kosong</h4>
+                    <a asp-controller="Menu" asp-action="Index" class="btn btn-primary mt-3">Mulai Pesan</a>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4 mt-4 mt-lg-0">
+             @if (Model.Items.Any())
+             {
+                <div class="card shadow-sm border-0 rounded-4">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4">Ringkasan Pembayaran</h5>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Subtotal</span>
+                            <span class="fw-bold">Rp @Model.Subtotal.ToString("N0")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 border-bottom pb-3">
+                            <span class="text-muted">Pajak (10%)</span>
+                            <span class="fw-bold">Rp @Model.TaxAmount.ToString("N0")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fw-bold fs-5">Total Bayar</span>
+                            <span class="fw-bold fs-5 text-primary">Rp @Model.TotalBayar.ToString("N0")</span>
+                        </div>
+
+                        <a asp-action="Checkout" class="btn btn-primary w-100 py-3 rounded-3 fw-bold shadow">
+                            <i class="bi bi-qr-code-scan me-2"></i> Proses Pesanan & QR
+                        </a>
+                         <a asp-controller="Menu" asp-action="Index" class="btn btn-outline-secondary w-100 mt-2 rounded-3">
+                            Tambah Menu Lain
+                        </a>
+                        <a asp-controller="Tamu" asp-action="Keluar" class="btn btn-outline-danger w-100 mt-2 rounded-3" onclick="confirmLink(event, this, 'Batalkan pesanan dan keluar? Semua item di keranjang akan dihapus.')">
+                            <i class="bi bi-x-circle me-2"></i>Batalkan Pesanan
+                        </a>
+                    </div>
+                </div>
+             }
+        </div>
+    </div>
+</div>
